@@ -152,6 +152,17 @@ class NotFoundTest(unittest.TestCase):
                 self.assertFalse(result["success"], result)
                 self.assertEqual(result["error_type"], "product_not_found")
 
+    def test_name_with_extra_words_is_not_auto_corrected(self):
+        # KODEX 200선물은 DB에 없는 다른 상품이므로 KODEX 200으로 바로 연결하지 않습니다.
+        for query in ("코덱스200선물", "KODEX 200선물", "KODEX200선물"):
+            with self.subTest(query=query):
+                result = match_products(query, PRODUCTS)
+                self.assertFalse(result["success"], result)
+                self.assertIn(
+                    result["error_type"],
+                    ("ambiguous_product", "product_not_found"),
+                )
+
 
 class ConsultationProductResolutionTest(unittest.TestCase):
     def _client(self, route_json, answer="확인한 자료로 답변합니다."):
