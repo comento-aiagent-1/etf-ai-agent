@@ -27,13 +27,17 @@ def check_title_matching():
 
 
 def check_link_tokens():
-    from news_api import register_news_link, resolve_news_links
+    from news_api import resolve_news_links, tokenize_news_links
 
     url = "https://news.google.com/rss/articles/ABC?oc=5"
-    token = register_news_link(url)
-    assert resolve_news_links(f"- [제목]({token}) · 언론사") == f"- [제목]({url}) · 언론사"
+    articles, link_map = tokenize_news_links([{"title": "제목", "url": url}])
+    token = articles[0]["url"]
+    assert token.startswith("NEWS_LINK_") and token != url
+    assert resolve_news_links(f"- [제목]({token}) · 언론사", link_map) == f"- [제목]({url}) · 언론사"
     # 모르는(지어낸) 표시는 링크 없이 제목만 남깁니다.
-    assert resolve_news_links("- [제목](NEWS_LINK_00000000)") == "- 제목"
+    assert resolve_news_links("- [제목](NEWS_LINK_00000000)", link_map) == "- 제목"
+    # 다른 질문의 링크 매핑으로는 복원되지 않습니다 (질문 단위로만 유효).
+    assert resolve_news_links(f"[제목]({token})", {}) == "제목"
     print("링크 표시 점검 통과")
 
 
@@ -58,8 +62,9 @@ def main():
     assert not result["success"], result
 
     # 5. 오류: 네트워크 장애 → 기술 오류 원문이 노출되지 않아야 함
+    # 뉴스 결과는 캐시되므로 앞에서 조회하지 않은 상품으로 확인합니다.
     with patch("news_api.requests.get", side_effect=requests.ConnectionError("secret detail")):
-        result = show("네트워크 장애", "KODEX 200")
+        result = show("네트워크 장애", "ACE 미국나스닥100")
     assert not result["success"], result
     assert "secret detail" not in result["message"], result
 
