@@ -22,18 +22,18 @@ FAQ_TERMS = (
 )
 FOLLOW_UP_TERMS = (
     "그 etf", "그 상품", "해당 etf", "해당 상품", "아까",
-    "앞에서", "방금", "그럼", "그러면", "그건", "그것", "그거는",
+    "앞에서", "방금", "그럼", "그러면", "그건", "그것", "그거", "그거는",
 )
 EXPLICIT_PRODUCT_REFERENCE_TERMS = (
     "그 etf", "그 상품", "그 종목",
     "해당 etf", "해당 상품", "해당 종목",
     "아까 그", "앞에서 말한", "방금 말한",
-    "그건", "그것", "그거는",
+    "그건", "그것", "그거", "그거는",
 )
 GENERIC_PRODUCT_NAMES = {
     "etf", "상품", "종목", "국내종목", "해외종목",
     "그etf", "그상품", "그종목", "해당etf", "해당상품", "해당종목",
-    "이거", "저거", "이것", "저것",
+    "그거", "이거", "저거", "그것", "이것", "저것",
 }
 GENERIC_PRODUCT_SCOPE_TERMS = (
     "국내", "해외", "미국", "한국", "글로벌",
@@ -321,14 +321,33 @@ def fast_route_question(question, *, include_product=False, conversation_history
         return None
 
     normalized_reply = re.sub(r"[^0-9a-z가-힣]+", "", lowered)
+    pending = _pending_product_confirmation(conversation_history)
     if normalized_reply in PRODUCT_CONFIRMATION_TERMS:
-        pending = _pending_product_confirmation(conversation_history)
         if pending is not None:
             return {
                 "routes": pending["routes"],
                 "etf_name": pending["etf_name"],
                 "confirmed_product_code": pending["product_code"],
                 "router_mode": "rule_confirmation",
+            }
+
+    # 후보 확인을 기다리는 동안 사용자가 "그거 총보수 알려줘"처럼 다음
+    # 조회를 요청해도 지시어를 실제 상품명으로 보내지 않습니다. 새 상품명을
+    # 명시한 경우만 그 새 상품을 우선하고, 그 외에는 후보를 다시 확인합니다.
+    pending_routes = _find_routes(question)
+    if pending is not None and pending_routes:
+        current_product = _extract_product_expression(question, pending_routes)
+        normalized_current = re.sub(r"\s+", "", current_product).casefold()
+        if (
+            current_product == "none"
+            or normalized_current in GENERIC_PRODUCT_NAMES
+            or any(term in lowered for term in EXPLICIT_PRODUCT_REFERENCE_TERMS)
+        ):
+            return {
+                "routes": ["clarify_product_confirmation"],
+                "etf_name": pending["etf_name"],
+                "product_code": pending["product_code"],
+                "router_mode": "rule_context",
             }
 
     # 직전 답변이 제안한 조회를 승인하는 짧은 후속 발화는

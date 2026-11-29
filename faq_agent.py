@@ -114,7 +114,13 @@ def faq_sources(results):
 
 def run_faq_agent(question: str) -> dict:
     """Look up the original user question and return FAQ rows and source metadata."""
-    failure = {"success": False, "message": _UNAVAILABLE_MESSAGE, "results": [], "sources": []}
+    failure = {
+        "success": False,
+        "message": _UNAVAILABLE_MESSAGE,
+        "results": [],
+        "sources": [],
+        "error_type": "faq_unavailable",
+    }
     if not isinstance(question, str) or not 1 <= len(question.strip()) <= 1000:
         return dict(failure, message="질문을 1~1000자로 입력해 주세요.")
 
@@ -138,7 +144,11 @@ def run_faq_agent(question: str) -> dict:
     results = payload.get("results")
     if payload.get("success") is False and results == []:
         if payload.get("message") == _NO_RESULTS_MESSAGE:
-            return dict(failure, message="관련 FAQ를 찾지 못했습니다.")
+            return dict(
+                failure,
+                message="관련 FAQ를 찾지 못했습니다.",
+                error_type="faq_not_found",
+            )
         if payload.get("error_code") == "FAQ_SEARCH_UNAVAILABLE":
             return dict(failure, message=_SEARCH_UNAVAILABLE_MESSAGE)
         return failure

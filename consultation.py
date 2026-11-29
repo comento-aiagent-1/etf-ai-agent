@@ -67,6 +67,57 @@ def _report_progress(progress_callback, stage, detail):
         progress_callback(stage, detail)
 
 
+def _generate_faq_fallback(question, client, recent_history):
+    """FAQ 근거가 없을 때 추측 대신 설명 범위 또는 추가 질문을 정합니다."""
+    default = (
+        "검증된 FAQ에서 질문과 직접 일치하는 근거를 찾지 못했습니다. "
+        "일반적인 ETF 개념을 묻는 것인지, 특정 ETF의 정보를 묻는 것인지 "
+        "조금 더 구체적으로 적어 주세요."
+    )
+    if client is None:
+        return default
+
+    try:
+        response = client.responses.create(
+            model="gpt-5.4-mini",
+            instructions=(
+                "당신은 ETF 정보 상담의 FAQ 검색 실패 처리기다. 검증된 FAQ에서 직접 "
+                "일치하는 근거를 찾지 못한 상황이다. 질문이 특정 상품·지급일·가격·세금처럼 "
+                "대상이나 시점이 필요하면 하나의 짧은 확인 질문만 한다. 일반적인 ETF 개념이 "
+                "명확하면 수치·날짜·상품별 사실을 만들지 말고 2~3문장으로 제한된 일반 설명을 "
+                "제공한 뒤, 정확한 정보에는 상품명이나 공식 공지가 필요하다고 안내한다. "
+                "매수·매도·보유 추천, 수익 전망, 원금 보장, 존재하지 않는 출처와 URL은 절대 "
+                "제공하지 않는다. 사용자가 ETF라는 단어를 생략했더라도 최근 대화가 ETF 문맥이면 "
+                "그 문맥을 고려한다. 답변 첫머리에 FAQ 검색 실패를 반복해서 강조하지 않는다."
+            ),
+            input=json.dumps(
+                {
+                    "recent_conversation": recent_history,
+                    "question": question,
+                },
+                ensure_ascii=False,
+            ),
+            store=False,
+        )
+        answer = _remove_investment_recommendation(
+            (response.output_text or "").strip()
+        )
+        if answer.startswith("{") or answer.startswith("["):
+            return default
+        return answer or default
+    except Exception as error:
+        log_safe_exception(logger, "FAQ fallback generation", error)
+        return default
+
+
+def _is_generic_product_reference(value):
+    normalized = re.sub(r"[^0-9a-z가-힣]+", "", str(value or "").casefold())
+    return normalized in {
+        "그거", "그것", "그건", "그거는", "그etf", "그상품", "그종목",
+        "해당etf", "해당상품", "해당종목", "이거", "저거", "이것", "저것",
+    }
+
+
 def _select_product_candidate_with_llm(question, candidates, client):
     """질문과 DB 후보만 비교해 확인할 후보 하나를 고릅니다.
 
@@ -282,6 +333,7 @@ def consult(
             "timings": timings,
             "cache_hits": {},
             "router_mode": "selected_faq" if selected_faq else "rule",
+            "faq_feedback_eligible": True,
         }
 
     recent_history = prepare_recent_history(conversation_history)
@@ -320,11 +372,14 @@ def consult(
     used_tools = []
     cache_hits = {}
     news_link_map = {}
+    faq_not_found = False
     # 로그 요약용: 어떤 도구를 어떤 상품명으로 불렀는지 (질문 원문은 넣지 않음)
     tool_inputs = []
 
     # 상품명 오타·유사 표현을 먼저 정식 상품명으로 확정합니다.
     product_name = routes["etf_name"]
+    if _is_generic_product_reference(product_name):
+        product_name = "none"
     product_notice = None
     needs_product_confirmation = False
     should_resolve_product = any(
@@ -377,7 +432,10 @@ def consult(
                     if row.get("question") and row["question"].strip() != question.strip()
                 )
             else:
-                notices.append(faq["message"])
+                if faq.get("error_type") == "faq_not_found":
+                    faq_not_found = True
+                else:
+                    notices.append(faq["message"])
         elif route in DATA_ROUTES:
             if needs_product_confirmation:
                 # 후보가 여러 개면 추측해서 조회하지 않고 사용자에게 확인합니다.
@@ -460,6 +518,13 @@ def consult(
                 )
             else:
                 notices.append("어떤 ETF의 어떤 정보가 궁금한가요? 상품명이나 종목코드를 적어 주세요.")
+        elif route == "clarify_product_confirmation":
+            candidate_code = routes.get("product_code", "")
+            notices.append(
+                f"가장 가까운 후보는 '{product_name}'({candidate_code})입니다. "
+                "이 상품이 맞나요? 맞다면 '맞아요'라고 답해 주세요. "
+                "확인 전에는 상품 자료를 조회하지 않습니다."
+            )
         elif route == "unsupported":
             notices.append("요청한 상품의 자료를 확인할 수 없습니다. 현재 시세·공시는 KODEX 200과 KODEX 인도Nifty미드캡100을 지원합니다.")
         elif route == "return_unsupported":
@@ -558,6 +623,15 @@ def consult(
         "확인된 자료만 사용해 답변을 정리하고 있어요.",
     )
 
+    if faq_not_found and not evidence:
+        fallback_started = time.perf_counter()
+        notices.append(
+            _generate_faq_fallback(question, client, recent_history)
+        )
+        timings["answer_generation_seconds"] += (
+            time.perf_counter() - fallback_started
+        )
+
     if evidence:
         fallback = "\n\n".join(row["answer"] for row in evidence.get("faq", []) if row.get("answer"))
         answer_started = time.perf_counter()
@@ -631,4 +705,5 @@ def consult(
         "timings": timings,
         "cache_hits": cache_hits,
         "router_mode": routes.get("router_mode", "llm"),
+        "faq_feedback_eligible": bool(evidence.get("faq")),
     }
