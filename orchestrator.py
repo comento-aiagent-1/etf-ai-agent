@@ -20,6 +20,11 @@ FAQ_TERMS = (
     "추적오차", "환헤지", "레버리지", "인버스", "매매 수수료",
     "거래 수수료", "세금", "과세", "결제일", "운용 방식",
 )
+FUND_DEFINITION_TERMS = ("펀드", "금융상품", "투자상품")
+FUND_FEATURE_TERMS = (
+    "주식", "거래소", "사고팔", "여러회사", "여러기업", "한번", "지수", "추종", "따라",
+)
+DEFINITION_QUESTION_TERMS = ("뭐", "무엇", "어떤", "궁금", "알려")
 FOLLOW_UP_TERMS = (
     "그 etf", "그 상품", "해당 etf", "해당 상품", "아까",
     "앞에서", "방금", "그럼", "그러면", "그건", "그것", "그거는",
@@ -144,6 +149,31 @@ def _extract_product_before_terms(question, terms):
     } or not generic_scope:
         return "none"
     return expression
+
+
+def _is_fund_definition_question(question):
+    normalized = re.sub(r"\s+", "", str(question or "").casefold())
+    return (
+        any(term in normalized for term in FUND_DEFINITION_TERMS)
+        and any(term in normalized for term in FUND_FEATURE_TERMS)
+        and any(term in normalized for term in DEFINITION_QUESTION_TERMS)
+    )
+
+
+def _is_ambiguous_multi_company_product_question(question):
+    normalized = re.sub(r"\s+", "", str(question or "").casefold())
+    asks_about_basket = (
+        "주식" in normalized
+        and any(term in normalized for term in ("여러회사", "여러기업", "여러종목"))
+        and any(term in normalized for term in ("한번", "한꺼번에"))
+    )
+    names_product_type = any(
+        term in normalized for term in ("금융상품", "투자상품")
+    )
+    identifies_etf = any(
+        term in normalized for term in ("etf", "상장지수", "거래소", "추종지수")
+    )
+    return asks_about_basket and names_product_type and not identifies_etf
 
 
 def _recent_product_name(conversation_history):
@@ -291,6 +321,19 @@ def fast_route_question(question, *, include_product=False, conversation_history
                 }
 
     routes = _find_routes(question)
+    if not routes and _is_ambiguous_multi_company_product_question(question):
+        return {
+            "routes": ["clarify"],
+            "etf_name": "none",
+            "router_mode": "rule",
+            "clarify_reason": "multi_company_product",
+        }
+
+    if _is_fund_definition_question(question):
+        if routes:
+            return None
+        return {"routes": ["faq"], "etf_name": "none", "router_mode": "rule"}
+
     has_faq_term = any(term in lowered for term in FAQ_TERMS)
 
     if has_faq_term:

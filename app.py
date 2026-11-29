@@ -15,7 +15,11 @@ load_dotenv(
 )
 
 from consultation import LEVELS, consult
-from faq_agent import list_faq_questions
+from faq_agent import (
+    is_exact_local_faq_question,
+    is_follow_up_already_asked,
+    list_faq_questions,
+)
 from src.services.diagnostic_logging import log_safe_exception
 from src.services.request_logger import save_request_log
 
@@ -424,14 +428,6 @@ with st.sidebar:
             selected_question = questions[-1]
             selected_faq = latest.get("selected_faq", False)
 
-    related = latest.get("related", [])
-    if related:
-        st.subheader("관련 FAQ")
-        for index, related_question in enumerate(related):
-            if st.button(related_question, key=f"related_faq_{index}", width="stretch"):
-                selected_question = related_question
-                selected_faq = True
-
 # =========================================================
 # 메인 화면
 # =========================================================
@@ -462,6 +458,7 @@ with st.container(key="page_header"):
                 width="stretch",
             ):
                 st.session_state.messages = []
+                st.session_state.log_session_id = uuid4().hex
                 st.session_state.faq_view_category = None
                 st.rerun()
 
@@ -622,6 +619,22 @@ for message_index, message in enumerate(st.session_state.messages):
             message["content"]
         )
         render_sources(message.get("sources", []), message_index)
+
+        if message["role"] == "assistant" and message.get("related"):
+            st.markdown("### 이어서 이런 내용도 알아보세요.")
+            for follow_up_index, follow_up_question in enumerate(message["related"][:4]):
+                if is_follow_up_already_asked(
+                    follow_up_question,
+                    st.session_state.messages,
+                ):
+                    continue
+                if st.button(
+                    follow_up_question,
+                    key=f"related_faq_{message_index}_{follow_up_index}",
+                    width="stretch",
+                ):
+                    selected_question = follow_up_question
+                    selected_faq = is_exact_local_faq_question(follow_up_question)
 
         used_tools = message.get(
             "used_tools",

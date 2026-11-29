@@ -49,6 +49,49 @@ class ConsultationTest(unittest.TestCase):
         self.assertEqual(result["answer"], faq_fixture("F001")[0]["answer"])
         self.assertEqual(result["used_tools"], ["search_faq"])
         self.assertEqual(result["sources"][0]["faq_id"], "F001")
+        self.assertTrue(result["related"])
+        self.assertLessEqual(len(result["related"]), 4)
+
+    def test_ambiguous_multi_company_product_question_asks_before_assuming_etf(self):
+        question = "여러 회사의 주식을 한 번에 살 수 있는 금융상품이 뭐야?"
+        client = Mock()
+
+        result = consult(question, "초급", client)
+
+        self.assertIn("ETF와 일반 펀드 등 여러 종류", result["answer"])
+        self.assertEqual(result["used_tools"], [])
+        self.assertEqual(result["sources"], [])
+        client.responses.create.assert_not_called()
+
+    def test_single_semantic_faq_match_returns_saved_answer_without_generation(self):
+        question = "ETF 비용은 어떻게 내나요?"
+        row = {
+            "faq_id": "F016",
+            "question": "ETF 총보수란 무엇인가요?",
+            "answer": "저장된 FAQ 답변",
+            "source_name": "공식 출처",
+            "source_url": "https://example.org/faq",
+            "verified_at": "2026-11-14",
+            "match_score": 0.82,
+        }
+        client = Mock()
+        with patch("consultation.find_local_faq", return_value=None), patch(
+            "consultation.fast_route_question",
+            return_value={"routes": ["faq"], "etf_name": "none", "router_mode": "rule"},
+        ), patch(
+            "consultation.run_faq_agent",
+            return_value={
+                "success": True,
+                "message": "관련 FAQ를 찾았습니다.",
+                "results": [row],
+                "sources": [{"faq_id": "F016", "source_url": row["source_url"]}],
+            },
+        ):
+            result = consult(question, "초급", client)
+
+        client.responses.create.assert_not_called()
+        self.assertEqual(result["answer"], row["answer"])
+        self.assertEqual(result["sources"][0]["faq_id"], "F016")
 
     def test_required_free_questions_use_semantic_faq_evidence(self):
         questions = {
@@ -70,13 +113,19 @@ class ConsultationTest(unittest.TestCase):
                     Mock(output_text="근거 기반 답변"),
                 ]
                 rows = faq_fixture(*ids)
-                with patch("agent_tools.search_faq_vectors", return_value=rows) as search:
+                with patch("consultation.find_local_faq", return_value=None), patch(
+                    "faq_agent.find_local_faq", return_value=None
+                ), patch("agent_tools.search_faq_vectors", return_value=rows) as search:
                     result = consult(question, None, client)
 
                 search.assert_called_once_with(question)
                 self.assertEqual(result["used_tools"], ["search_faq"])
                 self.assertEqual([source["faq_id"] for source in result["sources"]], list(ids))
                 self.assertTrue(all(source["source_url"] for source in result["sources"]))
+                if len(ids) == 1:
+                    self.assertEqual(result["answer"], rows[0]["answer"])
+                    self.assertLessEqual(client.responses.create.call_count, 1)
+                    continue
                 generation = client.responses.create.call_args.kwargs
                 payload = json.loads(generation["input"])
                 self.assertEqual(payload["question"], question)
@@ -121,12 +170,10 @@ class ConsultationTest(unittest.TestCase):
     def test_total_fee_uses_same_evidence_for_all_three_levels(self):
         question = "ETF의 총보수는 무엇인가요?"
         client = Mock()
-        client.responses.create.side_effect = [
-            Mock(output_text="초급 답변"),
-            Mock(output_text="중급 답변"),
-            Mock(output_text="고급 답변"),
-        ]
+        saved_answer = faq_fixture("F016")[0]["answer"]
         with patch("consultation.route_question") as router, patch(
+            "consultation.find_local_faq", return_value=None
+        ), patch("faq_agent.find_local_faq", return_value=None), patch(
             "agent_tools.search_faq_vectors", return_value=faq_fixture("F016")
         ):
             results = [
@@ -135,14 +182,9 @@ class ConsultationTest(unittest.TestCase):
             ]
 
         router.assert_not_called()
-        prompts = [call.kwargs for call in client.responses.create.call_args_list]
-        self.assertTrue(all(prompt["input"] == prompts[0]["input"] for prompt in prompts))
-        self.assertEqual(results[0]["sources"][0]["faq_id"], "F016")
-        self.assertTrue(all(result["sources"] == results[0]["sources"] for result in results))
-        self.assertTrue(all("기본 설명 수준:" in prompt["instructions"] for prompt in prompts))
-        self.assertIn("주식이나 ETF의 기본 용어", prompts[0]["instructions"])
-        self.assertIn("추적오차·괴리율·유동성", prompts[1]["instructions"])
-        self.assertIn("계산 기준, 데이터 출처와 기준일", prompts[2]["instructions"])
+        client.responses.create.assert_not_called()
+        self.assertTrue(all(result["answer"] == saved_answer for result in results))
+        self.assertTrue(all(result["sources"][0]["faq_id"] == "F016" for result in results))
 
     def test_recent_history_keeps_only_text_from_last_three_turns(self):
         messages = [
@@ -373,6 +415,27 @@ class ConsultationTest(unittest.TestCase):
                 "etf_name": "KODEX 200",
                 "router_mode": "rule",
             },
+        )
+
+    def test_fast_router_recognizes_fund_descriptions_without_etf_keyword(self):
+        expected_routes = {
+            "주식처럼 사고팔 수 있는 펀드가 뭐야?": ["faq"],
+            "여러 회사의 주식을 한 번에 살 수 있는 금융상품이 뭐야?": ["clarify"],
+            "주식처럼 거래소에서 거래할 수 있는 펀드가 궁금해.": ["faq"],
+            "특정 지수를 따라가는 펀드는 어떤 상품이야?": ["faq"],
+        }
+        for question, expected in expected_routes.items():
+            with self.subTest(question=question):
+                route = fast_route_question(question, include_product=True)
+                self.assertEqual(route["routes"], expected)
+                self.assertEqual(route["etf_name"], "none")
+                self.assertEqual(route["router_mode"], "rule")
+
+        self.assertIsNone(
+            fast_route_question(
+                "주식처럼 거래되는 펀드가 뭐야? 그리고 KODEX 200의 종가도 알려줘.",
+                include_product=True,
+            )
         )
 
     def test_fast_router_summarizes_named_product_but_defers_missing_context(self):
@@ -710,7 +773,9 @@ class ConsultationTest(unittest.TestCase):
             Mock(output_text="거래소에서 사고파는 펀드예요."),
             Mock(output_text="ETF는 거래소에서 거래되는 집합투자기구입니다."),
         ]
-        with patch("consultation.route_question") as router, patch(
+        with patch("consultation.find_local_faq", return_value=None), patch(
+            "consultation.route_question"
+        ) as router, patch(
             "consultation.run_faq_agent", return_value=FAQ_RESPONSE
         ) as faq:
             beginner = consult(question, "초급", client, selected_faq=True)
@@ -726,10 +791,9 @@ class ConsultationTest(unittest.TestCase):
         self.assertIn("지표 정의", expert_prompt["instructions"])
         self.assertNotEqual(beginner["answer"], expert["answer"])
         self.assertEqual(beginner["sources"], FAQ_RESPONSE["sources"])
-        self.assertEqual(
-            expert["related"],
-            ["ETF란 무엇인가요?", "ETF와 펀드의 차이는?"],
-        )
+        self.assertLessEqual(len(expert["related"]), 4)
+        self.assertNotIn("ETF란 무엇인가요?", expert["related"])
+        self.assertNotIn("ETF와 펀드의 차이는?", expert["related"])
 
     def test_free_question_dispatches_both_paths_and_keeps_partial_results(self):
         client = Mock()
@@ -751,6 +815,42 @@ class ConsultationTest(unittest.TestCase):
         self.assertEqual(result["used_tools"], ["search_faq", "get_etf_price"])
         self.assertIn("시세 자료를 확인하지 못했습니다.", result["answer"])
         self.assertNotIn("private detail", result["answer"])
+        self.assertEqual(result["related"], [])
+
+    def test_successful_product_data_response_recommends_supported_follow_ups(self):
+        client = Mock()
+        client.responses.create.return_value = Mock(output_text="KODEX 200 시세 자료입니다.")
+        price = Mock()
+        price.name = "get_etf_price"
+        price.invoke.return_value = json.dumps({
+            "success": True,
+            "data": {
+                "product_name": "KODEX 200",
+                "close_price": "1000",
+                "nav": "1001",
+                "data_date": "2026-11-28",
+                "source_name": "공공데이터",
+                "source_url": "https://example.org/price",
+            },
+        })
+        with patch("consultation.find_local_faq", return_value=None), patch(
+            "consultation.fast_route_question", return_value=None
+        ), patch(
+            "consultation.route_question",
+            return_value={"routes": ["etf_price"], "etf_name": "KODEX 200"},
+        ), patch(
+            "consultation._resolve_product_name",
+            return_value=("KODEX 200", None, False),
+        ), patch.dict(
+            "consultation.DATA_ROUTES",
+            {"etf_price": (price, "etf_name", "시세")},
+        ):
+            result = consult("KODEX 200의 최근 시세를 알려주세요.", "중급", client)
+
+        self.assertIn("KODEX 200의 상품정보와 총보수를 알려주세요.", result["related"])
+        self.assertIn("KODEX 200의 관련 공시를 확인해 주세요.", result["related"])
+        self.assertEqual(len(result["related"]), len(set(result["related"])))
+        self.assertLessEqual(len(result["related"]), 4)
 
     def test_ambiguous_question_does_not_fetch_data_or_generate_answer(self):
         client = Mock()
@@ -763,6 +863,7 @@ class ConsultationTest(unittest.TestCase):
         self.assertEqual(client.responses.create.call_count, 1)
         self.assertIn("상품명이나 종목코드", result["answer"])
         self.assertEqual(result["sources"], [])
+        self.assertEqual(result["related"], [])
 
 
 class ConsultationUiTest(unittest.TestCase):
@@ -871,9 +972,68 @@ class ConsultationUiTest(unittest.TestCase):
             app.segmented_control(key="faq_feedback_1").set_value("도움이 됐어요").run()
             self.assertEqual(consult_mock.call_count, 1)
             self.assertEqual(log.call_count, 1)
-            app.button(key="related_faq_0").click().run()
+            app.button(key="related_faq_1_0").click().run()
 
         self.assertFalse(app.exception)
         self.assertEqual(app.session_state["faq_feedback_1"], "도움이 됐어요")
         self.assertEqual(consult_mock.call_args.args[0], related_question)
         self.assertTrue(consult_mock.call_args.kwargs["selected_faq"])
+
+    def test_follow_up_buttons_keep_product_context_through_multiple_turns(self):
+        responses = [
+            {
+                "answer": "KODEX 200 상품정보입니다.",
+                "sources": [{"source_url": "https://example.org/product"}],
+                "related": ["KODEX 200의 최근 뉴스를 알려주세요."],
+                "used_tools": ["search_etf_product"],
+            },
+            {
+                "answer": "KODEX 200 관련 뉴스를 찾았습니다.",
+                "sources": [{"source_url": "https://example.org/news"}],
+                "related": ["KODEX 200의 최근 종가와 NAV를 알려주세요."],
+                "used_tools": ["search_etf_news"],
+            },
+            {
+                "answer": "KODEX 200 시세 자료입니다.",
+                "sources": [{"source_url": "https://example.org/price"}],
+                "related": ["KODEX 200의 관련 공시를 확인해 주세요."],
+                "used_tools": ["get_etf_price"],
+            },
+        ]
+        with patch(
+            "consultation.consult", side_effect=responses
+        ) as consult_mock, patch("openai.OpenAI"), patch(
+            "src.services.request_logger.save_request_log", return_value=True
+        ), patch("faq_agent.list_faq_questions", return_value=[]):
+            app = AppTest.from_file(str(APP_PATH), default_timeout=90).run()
+            app.chat_input[0].set_value("KODEX 200의 상품정보를 알려주세요.").run()
+            self.assertTrue(
+                any(
+                    button.key == "related_faq_1_0"
+                    for button in app.button
+                )
+            )
+            app.button(key="related_faq_1_0").click().run()
+            self.assertTrue(
+                any(
+                    button.key == "related_faq_3_0"
+                    for button in app.button
+                )
+            )
+            app.button(key="related_faq_3_0").click().run()
+
+        self.assertFalse(app.exception)
+        self.assertEqual(consult_mock.call_count, 3)
+        self.assertEqual(
+            [call.args[0] for call in consult_mock.call_args_list],
+            [
+                "KODEX 200의 상품정보를 알려주세요.",
+                "KODEX 200의 최근 뉴스를 알려주세요.",
+                "KODEX 200의 최근 종가와 NAV를 알려주세요.",
+            ],
+        )
+        self.assertTrue(
+            all(not call.kwargs["selected_faq"] for call in consult_mock.call_args_list)
+        )
+        self.assertEqual(len(app.session_state["messages"]), 6)
+        self.assertNotIn("related_faq_1_0", [button.key for button in app.button])

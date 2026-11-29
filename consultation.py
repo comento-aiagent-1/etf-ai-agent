@@ -7,7 +7,13 @@ import time
 
 from agent_tools import search_etf_product
 from api_tools import get_etf_price, search_etf_disclosure
-from faq_agent import faq_sources, find_local_faq, run_faq_agent
+from faq_agent import (
+    faq_sources,
+    find_local_faq,
+    has_faq_evidence,
+    recommend_follow_up_questions,
+    run_faq_agent,
+)
 from news_api import resolve_news_links
 from news_tools import search_etf_news
 from orchestrator import fast_route_question, route_question
@@ -144,7 +150,7 @@ def consult(
     progress_callback=None,
     conversation_history=None,
 ):
-    """Run selected paths once and return chat text, sources and related FAQ names."""
+    """Run selected paths and return the answer, sources, and grounded follow-ups."""
 
     consultation_started = time.perf_counter()
     timings = {
@@ -184,7 +190,13 @@ def consult(
             "answer": local_faq["answer"],
             "used_tools": ["search_faq"],
             "sources": faq_sources([local_faq]),
-            "related": [],
+            "related": recommend_follow_up_questions(
+                question,
+                local_faq["answer"],
+                knowledge_level,
+                conversation_history=conversation_history,
+                faq_results=[local_faq],
+            ),
             "tool_inputs": [{"tool": "search_faq", "args": {}}],
             "timings": timings,
             "cache_hits": {},
@@ -222,10 +234,11 @@ def consult(
 
     evidence = {}
     sources = []
-    related = []
     notices = []
     used_tools = []
     cache_hits = {}
+    direct_faq = None
+    lookup_failed = False
     # 로그 요약용: 어떤 도구를 어떤 상품명으로 불렀는지 (질문 원문은 넣지 않음)
     tool_inputs = []
 
@@ -276,12 +289,15 @@ def consult(
             if faq["success"]:
                 evidence["faq"] = faq["results"]
                 sources.extend(faq["sources"])
-                related.extend(
-                    row["question"] for row in faq["results"]
-                    if row.get("question") and row["question"].strip() != question.strip()
-                )
+                if (
+                    routes["routes"] == ["faq"]
+                    and len(faq["results"]) == 1
+                    and has_faq_evidence(faq["results"][0])
+                ):
+                    direct_faq = faq["results"][0]
             else:
                 notices.append(faq["message"])
+                lookup_failed = True
         elif route in DATA_ROUTES:
             if needs_product_confirmation:
                 # 후보가 여러 개면 추측해서 조회하지 않고 사용자에게 확인합니다.
@@ -337,8 +353,11 @@ def consult(
                         f"'{query}'은(는) 상품 DB에 존재하지 않습니다. "
                         "확인되지 않은 상품 정보·시세·공시·뉴스는 제공하지 않습니다."
                     )
+                    lookup_failed = True
                     continue
+                lookup_failed = True
             except Exception as error:
+                lookup_failed = True
                 log_safe_exception(logger, "ETF data lookup", error)
             finally:
                 timing_key = TOOL_TIMING_KEYS[route]
@@ -347,7 +366,13 @@ def consult(
                 )
             notices.append(f"{label} 자료를 확인하지 못했습니다.")
         elif route == "clarify":
-            notices.append("어떤 ETF의 어떤 정보가 궁금한가요? 상품명이나 종목코드를 적어 주세요.")
+            if routes.get("clarify_reason") == "multi_company_product":
+                notices.append(
+                    "여러 회사에 한 번에 투자하는 상품에는 ETF와 일반 펀드 등 여러 종류가 있습니다. "
+                    "거래소에서 주식처럼 거래되는 ETF를 말씀하시는 건가요?"
+                )
+            else:
+                notices.append("어떤 ETF의 어떤 정보가 궁금한가요? 상품명이나 종목코드를 적어 주세요.")
         elif route == "unsupported":
             notices.append("요청한 상품의 자료를 확인할 수 없습니다. 현재 시세·공시는 KODEX 200과 KODEX 인도Nifty미드캡100을 지원합니다.")
         elif route == "return_unsupported":
@@ -422,7 +447,9 @@ def consult(
         "확인된 자료만 사용해 답변을 정리하고 있어요.",
     )
 
-    if evidence:
+    if direct_faq:
+        notices.insert(0, direct_faq["answer"])
+    elif evidence:
         fallback = "\n\n".join(row["answer"] for row in evidence.get("faq", []) if row.get("answer"))
         answer_started = time.perf_counter()
         try:
@@ -483,11 +510,35 @@ def consult(
         for key, value in timings.items()
     }
 
+    blocked_recommendation_routes = {
+        "clarify",
+        "unsupported",
+        "return_unsupported",
+        "comparison_unsupported",
+    }
+    recommendation_routes = set(evidence) & set(DATA_ROUTES)
+    related = []
+    if (
+        (direct_faq or evidence)
+        and not lookup_failed
+        and not needs_product_confirmation
+        and not blocked_recommendation_routes.intersection(routes["routes"])
+    ):
+        related = recommend_follow_up_questions(
+            question,
+            "\n\n".join(unique_notices),
+            knowledge_level,
+            conversation_history=conversation_history,
+            faq_results=evidence.get("faq", []),
+            available_routes=recommendation_routes,
+            product_name=product_name if recommendation_routes else None,
+        )
+
     return {
         "answer": "\n\n".join(unique_notices) or "제공할 수 있는 자료를 찾지 못했습니다.",
         "used_tools": used_tools,
         "sources": [source for source in sources if source],
-        "related": list(dict.fromkeys(related))[:3],
+        "related": related[:4],
         "tool_inputs": tool_inputs,
         "timings": timings,
         "cache_hits": cache_hits,

@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 from datetime import date
 from decimal import Decimal
 
@@ -60,6 +61,29 @@ def normalize_product_values(data):
         )
         for key, value in data.items()
     }
+
+
+def _faq_search_query(question):
+    normalized = re.sub(r"\s+", "", str(question or "").casefold())
+    describes_stock_traded_fund = (
+        "펀드" in normalized
+        and (
+            (
+                "주식처럼" in normalized
+                and any(term in normalized for term in ("거래", "사고팔", "매매"))
+            )
+            or (
+                "거래소" in normalized
+                and any(term in normalized for term in ("주식", "거래", "사고팔", "매매"))
+            )
+        )
+    )
+    if describes_stock_traded_fund:
+        return (
+            f"{question} ETF 상장지수펀드 "
+            "거래소에 상장되어 주식처럼 거래되는 펀드"
+        )
+    return question
 
 
 @tool
@@ -287,7 +311,11 @@ def search_faq(user_question: str) -> str:
         )
 
     try:
-        results = [remove_empty_values(row) for row in search_faq_vectors(question)]
+        search_query = _faq_search_query(question)
+        results = [
+            remove_empty_values(row)
+            for row in search_faq_vectors(search_query)
+        ]
     except Exception as error:
         log_safe_exception(
             logger,
