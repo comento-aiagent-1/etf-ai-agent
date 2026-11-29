@@ -49,6 +49,80 @@ class ConsultationTest(unittest.TestCase):
         self.assertEqual(result["answer"], faq_fixture("F001")[0]["answer"])
         self.assertEqual(result["used_tools"], ["search_faq"])
         self.assertEqual(result["sources"][0]["faq_id"], "F001")
+        self.assertTrue(result["faq_feedback_eligible"])
+
+    def test_missing_faq_uses_safe_fallback_instead_of_ending_search(self):
+        client = Mock()
+        client.responses.create.return_value = Mock(
+            output_text=(
+                "일반적인 지급 시기를 묻는 건가요, 특정 ETF의 지급일을 "
+                "묻는 건가요?"
+            )
+        )
+        missing = {
+            "success": False,
+            "message": "관련 FAQ를 찾지 못했습니다.",
+            "results": [],
+            "sources": [],
+            "error_type": "faq_not_found",
+        }
+
+        with patch("consultation.run_faq_agent", return_value=missing):
+            result = consult("분배금은 언제 받을 수 있어?", "입문", client)
+
+        self.assertIn("특정 ETF의 지급일", result["answer"])
+        self.assertNotIn("관련 FAQ를 찾지 못했습니다", result["answer"])
+        self.assertEqual(result["used_tools"], ["search_faq"])
+        self.assertFalse(result["sources"])
+        self.assertFalse(result["faq_feedback_eligible"])
+
+    def test_pending_candidate_reference_asks_again_before_lookup(self):
+        history = [
+            {
+                "role": "user",
+                "content": "미래에셋에서 만든 미국 대표 주식 500개 ETF가 뭐였지?",
+            },
+            {
+                "role": "assistant",
+                "content": (
+                    "가장 가까운 후보는 'TIGER 미국S&P500'(360750)입니다. "
+                    "이 상품이 맞나요? 맞다면 '맞아요'라고 답해 주세요."
+                ),
+            },
+        ]
+
+        routed = fast_route_question(
+            "그거 총보수랑 기초지수 알려줘",
+            include_product=True,
+            conversation_history=history,
+        )
+
+        self.assertEqual(routed["routes"], ["clarify_product_confirmation"])
+        self.assertEqual(routed["etf_name"], "TIGER 미국S&P500")
+        self.assertEqual(routed["product_code"], "360750")
+
+        result = consult(
+            "그거 총보수랑 기초지수 알려줘",
+            "입문",
+            Mock(),
+            conversation_history=history,
+        )
+        self.assertIn("TIGER 미국S&P500", result["answer"])
+        self.assertIn("이 상품이 맞나요", result["answer"])
+        self.assertEqual(result["used_tools"], [])
+
+        confirmed_history = history + [
+            {"role": "user", "content": "그거 총보수랑 기초지수 알려줘"},
+            {"role": "assistant", "content": result["answer"]},
+        ]
+        confirmed = fast_route_question(
+            "맞아요",
+            include_product=True,
+            conversation_history=confirmed_history,
+        )
+        self.assertEqual(confirmed["routes"], ["product"])
+        self.assertEqual(confirmed["etf_name"], "TIGER 미국S&P500")
+        self.assertEqual(confirmed["confirmed_product_code"], "360750")
 
     def test_required_free_questions_use_semantic_faq_evidence(self):
         questions = {
@@ -113,9 +187,13 @@ class ConsultationTest(unittest.TestCase):
                 )
                 with patch("agent_tools.search_faq_vectors", return_value=rows):
                     result = consult("ETF 투자 비용이 궁금합니다", "초급", client)
-                self.assertEqual(client.responses.create.call_count, 1)
+                expected_calls = 2 if not rows else 1
+                self.assertEqual(client.responses.create.call_count, expected_calls)
                 self.assertFalse(result["sources"])
-                self.assertIn("찾지 못했습니다" if not rows else "확인하지 못했습니다", result["answer"])
+                self.assertIn(
+                    "직접 일치하는 근거" if not rows else "확인하지 못했습니다",
+                    result["answer"],
+                )
                 self.assertNotIn("99%", result["answer"])
 
     def test_total_fee_uses_same_evidence_for_all_three_levels(self):
@@ -979,6 +1057,7 @@ class ConsultationUiTest(unittest.TestCase):
                     "sources": response["sources"],
                     "related": response["related"],
                     "selected_faq": True,
+                    "faq_feedback_eligible": True,
                 },
             ],
         )

@@ -628,7 +628,15 @@ for message_index, message in enumerate(st.session_state.messages):
             [],
         )
 
-        if message["role"] == "assistant" and "search_faq" in used_tools:
+        faq_feedback_eligible = message.get(
+            "faq_feedback_eligible",
+            bool(message.get("sources")),
+        )
+        if (
+            message["role"] == "assistant"
+            and "search_faq" in used_tools
+            and faq_feedback_eligible
+        ):
             st.segmented_control(
                 "FAQ 답변 평가",
                 ["도움이 됐어요", "부족해요"],
@@ -738,6 +746,7 @@ if question:
     stage_timings = {}
     cache_hits = {}
     router_mode = None
+    faq_feedback_eligible = False
     sources = []
     related = []
     status = "success"
@@ -849,6 +858,12 @@ if question:
             )
 
             router_mode = agent_result.get("router_mode")
+            faq_feedback_eligible = bool(
+                agent_result.get(
+                    "faq_feedback_eligible",
+                    "search_faq" in used_tools and bool(sources),
+                )
+            )
 
             if not answer.strip():
                 answer = (
@@ -917,6 +932,7 @@ if question:
                 "sources": sources,
                 "related": related,
                 "selected_faq": selected_faq,
+                "faq_feedback_eligible": faq_feedback_eligible,
             }
         )
 

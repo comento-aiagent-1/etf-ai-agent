@@ -47,6 +47,7 @@ class FaqAgentTest(unittest.TestCase):
             "message": "관련 FAQ를 찾지 못했습니다.",
             "results": [],
             "sources": [],
+            "error_type": "faq_not_found",
         })
 
     def test_service_errors_do_not_expose_exception_details(self):
@@ -67,6 +68,7 @@ class FaqAgentTest(unittest.TestCase):
                     ),
                     "results": [],
                     "sources": [],
+                    "error_type": "faq_unavailable",
                 })
                 self.assertNotIn("private-connection-detail", str(logs.output))
 
