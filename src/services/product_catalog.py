@@ -174,6 +174,19 @@ def _is_visual_brand_typo(query_name: str, product_name: str) -> bool:
     )
 
 
+def _has_extra_name_words(normalized_query: str, normalized_name: str) -> bool:
+    """
+    정식 상품명이 질문 안에 그대로 있고 뒤에 다른 글자가 더 붙었는지 확인합니다.
+
+    예: '코덱스200선물' → 'KODEX200' 뒤에 '선물'이 붙음.
+    KODEX 200선물처럼 DB에 없는 다른 상품일 수 있어 오타로 바로 고치지 않습니다.
+    """
+    if not normalized_name or normalized_name not in normalized_query:
+        return False
+    tail = normalized_query.split(normalized_name, 1)[1]
+    return tail not in ALLOWED_NAME_SUFFIXES
+
+
 def _is_in_order(short: str, long: str) -> bool:
     """short의 글자가 long 안에 순서대로 모두 들어 있는지 확인합니다."""
     remaining = iter(long)
@@ -276,6 +289,9 @@ def _fuzzy_match(original_term, normalized_query, products):
         best_similarity >= FUZZY_AUTO_MIN
         and best_similarity - second_similarity >= FUZZY_MARGIN
         and same_numbers
+        # 상품명 뒤에 다른 말이 붙은 경우(예: 코덱스200선물)는 바로 연결하지 않고
+        # 아래에서 "혹시 이 상품인가요?" 확인 요청으로 처리합니다.
+        and not _has_extra_name_words(normalized_query, best_name)
     ):
         product = _candidate(best_product)
         return {
