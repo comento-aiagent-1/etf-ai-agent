@@ -16,6 +16,41 @@ class FaqAgentTest(unittest.TestCase):
         self.assertTrue(response["results"][0]["answer"])
         self.assertTrue(response["sources"][0]["source_url"])
 
+    def test_common_faq_paraphrases_use_verified_local_evidence(self):
+        cases = {
+            "장중에 보는 추정 순자산가치는 무엇이야?": "F008",
+            "ETF가 NAV보다 비싸거나 싸게 거래되는 비율은 뭐야?": "F009",
+            "호가를 계속 제시하는 LP가 하는 역할이 뭐야?": "F013",
+            "ETF 주문 전에 종목코드나 거래량 같은 무엇을 확인해야 해?": "F015",
+        }
+        with patch("faq_agent.search_faq") as tool:
+            for question, expected_id in cases.items():
+                with self.subTest(question=question):
+                    response = run_faq_agent(question)
+                    self.assertTrue(response["success"])
+                    self.assertEqual(response["results"][0]["faq_id"], expected_id)
+                    self.assertTrue(response["sources"][0]["source_url"])
+            tool.invoke.assert_not_called()
+
+    def test_domain_concept_combinations_handle_natural_inflections(self):
+        cases = {
+            "시장가격이랑 순자산가치가 왜 서로 다르게 나와요?": "F007",
+            "거래 중 실시간 NAV가 실제 NAV와 다를 수도 있나요?": "F008",
+            "기초지수 수익률과 ETF 수익률 차이는 왜 생기나요?": "F010",
+            "매수호가와 매도호가를 제시하는 사람은 누구인가요?": "F013",
+            "시장가로 사는 것과 지정가 주문은 어떻게 달라요?": "F026",
+            "퇴직연금에서 레버리지 ETF를 살 수 있나요?": "F031",
+            "분배락일에 처음 사면 이번 분배금을 받나요?": "F035",
+            "채권 ETF의 YTM이 확정 수익률인가요?": "F043",
+        }
+        with patch("faq_agent.search_faq") as tool:
+            for question, expected_id in cases.items():
+                with self.subTest(question=question):
+                    response = run_faq_agent(question)
+                    self.assertTrue(response["success"])
+                    self.assertEqual(response["results"][0]["faq_id"], expected_id)
+            tool.invoke.assert_not_called()
+
     def test_router_passes_original_question_and_faq_returns_sources(self):
         question = "ETF와 주식은 어떻게 달라?"
         row = {

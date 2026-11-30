@@ -147,10 +147,16 @@ class ConsultationTest(unittest.TestCase):
                 with patch("agent_tools.search_faq_vectors", return_value=rows) as search:
                     result = consult(question, None, client)
 
-                search.assert_called_once_with(question)
+                if question == "저는 ETF를 처음 배우는데 추적오차가 뭔가요?":
+                    search.assert_not_called()
+                else:
+                    search.assert_called_once_with(question)
                 self.assertEqual(result["used_tools"], ["search_faq"])
                 self.assertEqual([source["faq_id"] for source in result["sources"]], list(ids))
                 self.assertTrue(all(source["source_url"] for source in result["sources"]))
+                if question == "저는 ETF를 처음 배우는데 추적오차가 뭔가요?":
+                    self.assertIsNone(client.responses.create.call_args)
+                    continue
                 generation = client.responses.create.call_args.kwargs
                 payload = json.loads(generation["input"])
                 self.assertEqual(payload["question"], question)
@@ -458,6 +464,108 @@ class ConsultationTest(unittest.TestCase):
                 "router_mode": "rule",
             },
         )
+
+        self.assertEqual(
+            fast_route_question(
+                "코덱스 200 새 소식이 있어?",
+                include_product=True,
+            ),
+            {"routes": ["news"], "etf_name": "코덱스 200", "router_mode": "rule"},
+        )
+        self.assertEqual(
+            fast_route_question(
+                "COXEX 200 관련 최신 뉴스 보여줘",
+                include_product=True,
+            ),
+            {"routes": ["news"], "etf_name": "COXEX 200", "router_mode": "rule"},
+        )
+
+    def test_general_etf_trading_and_nav_questions_use_faq_route(self):
+        questions = (
+            "ETF를 한 주만 매수하는 것도 가능한가요?",
+            "ETF는 1주 단위로 거래할 수 있어?",
+            "ETF의 시장가격과 순자산가치(NAV)는 왜 차이가 발생하나요?",
+            "ETF 시장가격과 NAV가 다른 이유가 뭐야?",
+        )
+        for question in questions:
+            with self.subTest(question=question):
+                self.assertEqual(
+                    fast_route_question(question, include_product=True),
+                    {"routes": ["faq"], "etf_name": "none", "router_mode": "rule"},
+                )
+
+    def test_named_product_nav_and_investment_questions_keep_existing_routes(self):
+        nav = fast_route_question(
+            "KODEX 200의 NAV를 알려줘",
+            include_product=True,
+        )
+        advice = fast_route_question(
+            "KODEX 200 지금 매수해도 돼?",
+            include_product=True,
+        )
+
+        self.assertEqual(nav["routes"], ["etf_price"])
+        self.assertEqual(nav["etf_name"], "KODEX 200")
+        self.assertEqual(advice["routes"], ["investment_guidance"])
+        self.assertEqual(advice["etf_name"], "KODEX 200")
+
+    def test_natural_product_field_phrases_keep_clean_product_name(self):
+        cases = {
+            "ACE 200이 따라가는 지수와 자산 유형을 설명해줘": "ACE 200",
+            "ACE 미국S&P500 상위 보유 종목과 보유 기준일을 확인해줘": "ACE 미국S&P500",
+            "에이스 200 투자자가 부담하는 총보수는 몇 퍼센트야?": "에이스 200",
+            "철자를 잘못 쓴 것 같은데 AEC 200 기초지수가 뭐야?": "AEC 200",
+        }
+        for question, product_name in cases.items():
+            with self.subTest(question=question):
+                routed = fast_route_question(question, include_product=True)
+                self.assertEqual(routed["routes"], ["product"])
+                self.assertEqual(routed["etf_name"], product_name)
+
+    def test_natural_price_phrases_keep_clean_product_name(self):
+        cases = {
+            "ACE 200 1좌당 순자산가치를 확인하고 싶어": "ACE 200",
+            "에이스 200 어제 기준으로 확인 가능한 종가가 얼마였어?": "에이스 200",
+            "ACE 200 실시간 말고 공공데이터의 최근 시세 알려줘": "ACE 200",
+            "ACE200 가격 데이터 기준일도 같이 말해줘": "ACE200",
+            "오타일 수 있는데 AEC 200 마감가 찾아줄래?": "AEC 200",
+            "ACE 200 시장에서 끝난 가격과 NAV를 확인해줘": "ACE 200",
+            "KODEX 200 가장 최근 거래일의 마감 가격은 얼마야?": "KODEX 200",
+        }
+        for question, product_name in cases.items():
+            with self.subTest(question=question):
+                routed = fast_route_question(question, include_product=True)
+                self.assertEqual(routed["routes"], ["etf_price"])
+                self.assertEqual(routed["etf_name"], product_name)
+
+    def test_natural_news_phrases_keep_clean_product_name(self):
+        cases = {
+            "ACE 200에 관해 최근 보도된 내용을 찾아줘": "ACE 200",
+            "에이스 200 관련해서 새로 나온 소식만 정리해줘": "에이스 200",
+            "ACE 200과 직접 관련된 기사 링크가 필요해": "ACE 200",
+            "철자가 AEC 200인데 이 상품 최신 보도 찾아줘": "AEC 200",
+            "105190 ETF에 무슨 이슈가 있었는지 뉴스로 확인해줘": "105190",
+            "요즘 ACE KRX금현물이 언론에 어떻게 보도됐는지 궁금해": "ACE KRX금현물",
+        }
+        for question, product_name in cases.items():
+            with self.subTest(question=question):
+                routed = fast_route_question(question, include_product=True)
+                self.assertEqual(routed["routes"], ["news"])
+                self.assertEqual(routed["etf_name"], product_name)
+
+    def test_disclosure_context_does_not_add_product_lookup(self):
+        cases = {
+            "ACE 200 운용사가 최근 제출한 공시를 확인해줘": "ACE 200",
+            "종목코드 105190와 관련된 DART 문서가 있어?": "105190",
+            "오타로 AEC 200라고 썼는데 공시 자료 찾아줄래?": "AEC 200",
+            "105190 ETF의 최신 신고 내용을 조회해줘": "105190",
+            "에이스 200 운용사 기준으로 최근 DART 결과를 정리해줘": "에이스 200",
+        }
+        for question, product_name in cases.items():
+            with self.subTest(question=question):
+                routed = fast_route_question(question, include_product=True)
+                self.assertEqual(routed["routes"], ["disclosure"])
+                self.assertEqual(routed["etf_name"], product_name)
 
     def test_fast_router_summarizes_named_product_but_defers_missing_context(self):
         self.assertEqual(

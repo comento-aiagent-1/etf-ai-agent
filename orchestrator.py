@@ -5,13 +5,22 @@ from src.services.conversation_memory import prepare_recent_history
 
 
 FAST_ROUTE_TERMS = {
-    "etf_price": ("종가", "시세", "nav", "순자산가치"),
-    "disclosure": ("공시", "dart", "투자설명서", "일괄신고서"),
-    "news": ("뉴스", "기사", "최근 소식"),
+    "etf_price": (
+        "종가", "시세", "nav", "순자산가치", "마감가", "마감 가격",
+        "가격 데이터", "최근 가격", "최신 가격",
+    ),
+    "disclosure": (
+        "공시", "dart", "투자설명서", "일괄신고서", "신고 내용", "신고 문서",
+    ),
+    "news": (
+        "뉴스", "기사", "보도", "무슨 이슈", "이슈",
+        "최근 소식", "최신 소식", "새 소식", "소식",
+    ),
     "product": (
         "상품정보", "상품 정보", "총보수", "운용사", "기초지수",
-        "구성종목", "보유종목", "상장일", "위험등급", "자산유형",
-        "종목코드",
+        "구성종목", "보유종목", "보유 종목", "보유 기준일",
+        "상장일", "위험등급", "자산유형", "자산 유형",
+        "따라가는 지수", "종목코드", "종목번호",
     ),
 }
 FAQ_TERMS = (
@@ -103,6 +112,15 @@ RECALL_DATABASE_CLUE_TERMS = (
     "코덱스", "kodex", "타이거", "tiger", "에이스", "ace",
     "라이즈", "rise", "쏠", "sol", "하나로", "hanaro",
 )
+GENERIC_ETF_CONCEPT_TERMS = (
+    "한 주", "1주", "한 좌", "1좌", "최소 거래", "거래 단위",
+    "시장가격", "시장 가격", "기준가격", "기준 가격", "nav", "순자산가치",
+    "괴리", "추적오차", "분배금", "수수료", "세금", "결제일",
+)
+GENERIC_EXPLANATION_TERMS = (
+    "왜", "이유", "차이", "무엇", "뭐야", "뜻", "어떻게",
+    "가능", "할 수", "살 수", "거래할 수", "몇 주", "몇 좌",
+)
 
 
 def _find_routes(question):
@@ -112,7 +130,37 @@ def _find_routes(question):
         positions = [lowered.find(term) for term in terms if lowered.find(term) >= 0]
         if positions:
             positioned.append((min(positions), route))
-    return [route for _, route in sorted(positioned)]
+    routes = [route for _, route in sorted(positioned)]
+    if "disclosure" in routes and "product" in routes:
+        disclosure_context = (
+            re.search(r"운용사가.{0,20}(?:공시|dart|신고)", lowered)
+            or re.search(r"운용사\s*기준으로.{0,20}(?:공시|dart|신고)", lowered)
+            or re.search(r"종목코드\s*[a-z0-9]+.{0,20}(?:공시|dart|신고|문서)", lowered)
+        )
+        if disclosure_context:
+            routes = [route for route in routes if route != "product"]
+    return routes
+
+
+def _is_generic_etf_concept_question(question):
+    """상품 조회가 아닌 ETF 제도·개념·거래 방법 질문인지 판별합니다."""
+    lowered = str(question or "").strip().casefold()
+    if not lowered:
+        return False
+
+    has_specific_product = (
+        bool(re.search(r"(?<!\d)\d{6}(?!\d)", lowered))
+        or any(term in lowered for term in RECALL_DATABASE_CLUE_TERMS)
+    )
+    if has_specific_product:
+        return False
+
+    has_generic_subject = bool(
+        re.search(r"(?:^|\s)(?:etf|상장지수펀드)(?:\s|의|은|는|이|가|을|를|란)", lowered)
+    )
+    has_concept = any(term in lowered for term in GENERIC_ETF_CONCEPT_TERMS)
+    has_explanation = any(term in lowered for term in GENERIC_EXPLANATION_TERMS)
+    return has_generic_subject and has_concept and has_explanation
 
 
 def _pending_product_confirmation(conversation_history):
@@ -173,11 +221,32 @@ def _extract_product_expression(question, routes):
         return "none"
 
     expression = str(question)[:min(positions)].strip(" ,.?·/:-")
-    expression = re.sub(r"^(?:혹시|최근|오늘|현재|실시간)\s+", "", expression)
+    expression = re.sub(
+        r"^(?:(?:철자|이름|상품명)(?:를|을)?\s*잘못\s*(?:쓴|적은)\s*것\s*같은데|"
+        r"오타일\s*수\s*있는데|오타로|철자가|"
+        r"종목코드|종목번호|혹시|요즘|최근|최신|오늘|현재|실시간)\s+",
+        "",
+        expression,
+    )
+    expression = re.sub(
+        r"^(?:(?:그러면|그렇다면|그럼|그래서|그건|그것은|그거는|그거|"
+        r"이거|저거|해당|어느|그|이|저|아까|전에)\s*)+",
+        "",
+        expression,
+    )
     # 조사와 시간 표현이 연달아 붙은 경우도 모두 제거합니다.
     # 예: "069500의 최근 종가"에서 한 번만 제거하면 "069500의"가 남습니다.
     expression = re.sub(
-        r"(?:(?:에\s*대한|관련|의|최근|오늘|현재|실시간|가격과|가격|정보와|정보)\s*)+$",
+        r"(?:(?:에\s*대한|관련|의|이라는|라는|은|는|이|가|을|를|"
+        r"투자자가\s*부담하는|부담하는|1\s*좌당|"
+        r"가장\s*최근\s*거래일의|어제\s*기준으로\s*확인\s*가능한|"
+        r"운용사가\s*최근\s*제출한|운용사\s*기준으로|"
+        r"와\s*관련된|에\s*관해|관련해서\s*새로\s*나온|과\s*직접\s*관련된|"
+        r"(?:이|가)\s*언론에\s*어떻게|"
+        r"인데\s*이\s*상품|라고\s*썼는데|이라고\s*썼는데|ETF에|ETF|"
+        r"실시간\s*말고|공공데이터의|"
+        r"시장에서\s*끝난|상위|최근|최신|오늘|현재|실시간|"
+        r"가격과|가격|정보와|정보)\s*)+$",
         "",
         expression,
     ).strip(" ,.?·/:-")
@@ -370,6 +439,11 @@ def fast_route_question(question, *, include_product=False, conversation_history
                 "clarify_fields": offered_fields,
                 "router_mode": "rule_context",
             }
+
+    # ETF 제도·개념·거래 방법을 묻는 일반 질문은 FAQ가 우선입니다.
+    # 실제 상품명/종목코드가 있는 NAV·시세 질문은 상품 조회 흐름을 유지합니다.
+    if _is_generic_etf_concept_question(question):
+        return {"routes": ["faq"], "etf_name": "none", "router_mode": "rule"}
 
     # 상품명 회상형 문장은 운용사·브랜드·숫자·테마가 섞일 수 있으므로
     # 일부 표현만 규칙으로 잘라내지 않고 LLM 구조화 라우터에 맡깁니다.
