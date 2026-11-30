@@ -240,7 +240,8 @@ def _extract_product_expression(question, routes):
         r"(?:(?:에\s*대한|관련|의|이라는|라는|은|는|이|가|을|를|"
         r"투자자가\s*부담하는|부담하는|1\s*좌당|"
         r"가장\s*최근\s*거래일의|어제\s*기준으로\s*확인\s*가능한|"
-        r"운용사가\s*최근\s*제출한|운용사\s*기준으로|"
+        r"운용사가\s*(?:최근\s*)?(?:낸|제출한|올린)|"
+        r"운용사에서\s*(?:최근\s*)?(?:낸|제출한|올린)|운용사\s*기준으로|"
         r"와\s*관련된|에\s*관해|관련해서\s*새로\s*나온|과\s*직접\s*관련된|"
         r"(?:이|가)\s*언론에\s*어떻게|"
         r"인데\s*이\s*상품|라고\s*썼는데|이라고\s*썼는데|ETF에|ETF|"
@@ -263,7 +264,8 @@ def _extract_product_before_terms(question, terms):
         return "none"
     expression = str(question)[:min(positions)].strip(" ,.?·/:-")
     expression = re.sub(
-        r"^(?:그러면|그렇다면|그럼|그래서|혹시|그|이|저|그거|이거|저거|아까|전에)\s+",
+        r"^(?:(?:그러면|그렇다면|그럼|그래서|혹시|그건|그것은|그거는|"
+        r"그거|이거|저거|그|이|저|아까|전에)\s*)+",
         "",
         expression,
     )
@@ -666,7 +668,15 @@ def fast_route_question(question, *, include_product=False, conversation_history
 
     etf_name = _extract_product_expression(question, routes)
     if etf_name == "none":
-        # 상품명이 없거나 의도 단어가 문장 앞에 있는 경우 문맥/어순 해석을 맡깁니다.
+        # 상품명을 생략한 명확한 데이터 후속 질문은 최근 상품을 이어받습니다.
+        # 최근 상품도 없을 때만 LLM 문맥/어순 해석에 맡깁니다.
+        recent_product = _recent_product_name(conversation_history)
+        if recent_product != "none":
+            return {
+                "routes": list(dict.fromkeys(routes)),
+                "etf_name": recent_product,
+                "router_mode": "rule_context",
+            }
         return None
 
     return {

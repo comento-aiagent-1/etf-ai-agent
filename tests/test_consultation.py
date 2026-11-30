@@ -691,6 +691,61 @@ class ConsultationTest(unittest.TestCase):
         self.assertEqual(routed["etf_name"], "KODEX 200")
         self.assertEqual(routed["router_mode"], "rule_context")
 
+    def test_elliptical_disclosure_and_advice_followups_reuse_recent_product(self):
+        history = [
+            {"role": "user", "content": "ACE 미국S&P500 상품정보 알려줘"},
+            {"role": "assistant", "content": "ACE 미국S&P500 상품정보입니다."},
+            {"role": "user", "content": "관련 뉴스도 찾아봐"},
+            {"role": "assistant", "content": "ACE 미국S&P500 관련 뉴스입니다."},
+        ]
+
+        disclosure = fast_route_question(
+            "운용사가 낸 공시도 있어?",
+            include_product=True,
+            conversation_history=history,
+        )
+        advice = fast_route_question(
+            "그러면 지금 사도 될까?",
+            include_product=True,
+            conversation_history=history,
+        )
+
+        self.assertEqual(disclosure["routes"], ["disclosure"])
+        self.assertEqual(disclosure["etf_name"], "ACE 미국S&P500")
+        self.assertEqual(disclosure["router_mode"], "rule_context")
+        self.assertEqual(advice["routes"], ["investment_guidance"])
+        self.assertEqual(advice["etf_name"], "ACE 미국S&P500")
+
+    def test_named_fields_follow_up_without_product_requests_the_product(self):
+        history = [
+            {"role": "user", "content": "ETF는 원금 보장이 돼?"},
+            {
+                "role": "assistant",
+                "content": (
+                    "어떤 ETF나 종목도 원금이나 수익을 보장할 수 없습니다. "
+                    "원하시면 확인된 위험등급·총보수·기초지수 정보를 조회해 드릴 수 있습니다."
+                ),
+            },
+        ]
+
+        routed = fast_route_question(
+            "위험등급이랑 총보수도 조회해봐",
+            include_product=True,
+            conversation_history=history,
+        )
+        result = consult(
+            "위험등급이랑 총보수도 조회해봐",
+            "입문",
+            Mock(),
+            conversation_history=history,
+        )
+
+        self.assertEqual(routed["routes"], ["clarify"])
+        self.assertEqual(routed["etf_name"], "none")
+        self.assertIn("위험등급", routed["clarify_fields"])
+        self.assertIn("총보수", routed["clarify_fields"])
+        self.assertIn("상품명이나 종목코드", result["answer"])
+
     def test_generated_recommendation_is_removed_before_display(self):
         client = Mock()
         client.responses.create.return_value = Mock(
