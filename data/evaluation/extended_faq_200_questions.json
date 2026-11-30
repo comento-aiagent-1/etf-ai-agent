@@ -1,0 +1,1402 @@
+[
+  {
+    "id": "XF001",
+    "question": "ETF가 정확히 뭐예요?",
+    "expected_faq_ids": [
+      "F001"
+    ]
+  },
+  {
+    "id": "XF002",
+    "question": "초보인데 ETF가 어떤 상품인지 쉽게 설명해줄 수 있나요?",
+    "expected_faq_ids": [
+      "F001"
+    ]
+  },
+  {
+    "id": "XF003",
+    "question": "ETF 뜻 검색해보면 뭐가 나오나요?",
+    "expected_faq_ids": [
+      "F001"
+    ]
+  },
+  {
+    "id": "XF004",
+    "question": "주식처럼 사고파는 ETF가 뭐인지 궁금해요.",
+    "expected_faq_ids": [
+      "F001"
+    ]
+  },
+  {
+    "id": "XF005",
+    "question": "ETF랑 주식은 뭐가 다른가요?",
+    "expected_faq_ids": [
+      "F002"
+    ]
+  },
+  {
+    "id": "XF006",
+    "question": "주식이랑 ETF 차이를 잘 모르겠어요. 어떻게 다른 건가요?",
+    "expected_faq_ids": [
+      "F002"
+    ]
+  },
+  {
+    "id": "XF007",
+    "question": "ETF 주식 차이",
+    "expected_faq_ids": [
+      "F002"
+    ]
+  },
+  {
+    "id": "XF008",
+    "question": "한 종목에 투자하는 주식이랑 여러 종목으로 묶인 ETF는 어떻게 구분하나요?",
+    "expected_faq_ids": [
+      "F002"
+    ]
+  },
+  {
+    "id": "XF009",
+    "question": "ETF와 일반 펀드는 어떤 점이 다른가요?",
+    "expected_faq_ids": [
+      "F003"
+    ]
+  },
+  {
+    "id": "XF010",
+    "question": "펀드랑 ETF가 헷갈리는데, 거래 방식이 어떻게 다른지 알려주세요.",
+    "expected_faq_ids": [
+      "F003"
+    ]
+  },
+  {
+    "id": "XF011",
+    "question": "ETF 일반 펀드 차이",
+    "expected_faq_ids": [
+      "F003"
+    ]
+  },
+  {
+    "id": "XF012",
+    "question": "ETF는 장중에 사고파는데 일반 펀드는 어떻게 매수하고 환매하나요?",
+    "expected_faq_ids": [
+      "F003"
+    ]
+  },
+  {
+    "id": "XF013",
+    "question": "ETF에서 말하는 기초지수가 뭐예요?",
+    "expected_faq_ids": [
+      "F004"
+    ]
+  },
+  {
+    "id": "XF014",
+    "question": "기초지수라는 게 무슨 기준인지 쉽게 설명해 주세요.",
+    "expected_faq_ids": [
+      "F004"
+    ]
+  },
+  {
+    "id": "XF015",
+    "question": "ETF 기초지수",
+    "expected_faq_ids": [
+      "F004"
+    ]
+  },
+  {
+    "id": "XF016",
+    "question": "ETF가 따라가는 기준이 되는 지수는 어떤 걸 말하나요?",
+    "expected_faq_ids": [
+      "F004"
+    ]
+  },
+  {
+    "id": "XF017",
+    "question": "ETF 운용사는 무슨 일을 하나요?",
+    "expected_faq_ids": [
+      "F005"
+    ]
+  },
+  {
+    "id": "XF018",
+    "question": "운용사가 ETF를 만들면 어떤 역할을 맡는지 궁금해요.",
+    "expected_faq_ids": [
+      "F005"
+    ]
+  },
+  {
+    "id": "XF019",
+    "question": "ETF 운용사 역할",
+    "expected_faq_ids": [
+      "F005"
+    ]
+  },
+  {
+    "id": "XF020",
+    "question": "ETF 상품 기획이랑 종목 조정은 누가 하나요?",
+    "expected_faq_ids": [
+      "F005"
+    ]
+  },
+  {
+    "id": "XF021",
+    "question": "NAV가 뭔가요?",
+    "expected_faq_ids": [
+      "F006"
+    ]
+  },
+  {
+    "id": "XF022",
+    "question": "순자산가치라는 말이 나오던데, ETF에서 NAV가 무슨 뜻인지 알려주세요.",
+    "expected_faq_ids": [
+      "F006"
+    ]
+  },
+  {
+    "id": "XF023",
+    "question": "ETF NAV",
+    "expected_faq_ids": [
+      "F006"
+    ]
+  },
+  {
+    "id": "XF024",
+    "question": "ETF가 가진 자산에서 부채와 비용을 뺀 값이 뭐예요?",
+    "expected_faq_ids": [
+      "F006"
+    ]
+  },
+  {
+    "id": "XF025",
+    "question": "ETF 종가랑 NAV는 왜 다를 수 있나요?",
+    "expected_faq_ids": [
+      "F007"
+    ]
+  },
+  {
+    "id": "XF026",
+    "question": "시장가격이랑 순자산가치가 왜 서로 다르게 나오는지 모르겠어요.",
+    "expected_faq_ids": [
+      "F007"
+    ]
+  },
+  {
+    "id": "XF027",
+    "question": "ETF 종가 NAV 차이",
+    "expected_faq_ids": [
+      "F007"
+    ]
+  },
+  {
+    "id": "XF028",
+    "question": "ETF 가격은 거래소에서 정해지는데 NAV는 따로 계산되는 이유가 뭔가요?",
+    "expected_faq_ids": [
+      "F007"
+    ]
+  },
+  {
+    "id": "XF029",
+    "question": "실시간 추정 NAV는 뭐예요?",
+    "expected_faq_ids": [
+      "F008"
+    ]
+  },
+  {
+    "id": "XF030",
+    "question": "장중에 보는 추정 순자산가치가 정확히 어떤 값인지 궁금해요.",
+    "expected_faq_ids": [
+      "F008"
+    ]
+  },
+  {
+    "id": "XF031",
+    "question": "iNAV가 뭐죠?",
+    "expected_faq_ids": [
+      "F008"
+    ]
+  },
+  {
+    "id": "XF032",
+    "question": "거래 중에 나오는 실시간 NAV가 실제 NAV와 다를 수도 있나요?",
+    "expected_faq_ids": [
+      "F008"
+    ]
+  },
+  {
+    "id": "XF033",
+    "question": "ETF 괴리율이란 게 뭔가요?",
+    "expected_faq_ids": [
+      "F009"
+    ]
+  },
+  {
+    "id": "XF034",
+    "question": "시장가격이 NAV랑 얼마나 차이 나는지 보여주는 지표가 괴리율인가요?",
+    "expected_faq_ids": [
+      "F009"
+    ]
+  },
+  {
+    "id": "XF035",
+    "question": "ETF 괴리율",
+    "expected_faq_ids": [
+      "F009"
+    ]
+  },
+  {
+    "id": "XF036",
+    "question": "ETF가 NAV보다 비싸게 또는 싸게 거래되는 정도를 어떻게 보나요?",
+    "expected_faq_ids": [
+      "F009"
+    ]
+  },
+  {
+    "id": "XF037",
+    "question": "추적오차가 뭔지 알려주세요.",
+    "expected_faq_ids": [
+      "F010"
+    ]
+  },
+  {
+    "id": "XF038",
+    "question": "ETF 수익률이 기초지수랑 차이 나는 걸 뭐라고 하나요?",
+    "expected_faq_ids": [
+      "F010"
+    ]
+  },
+  {
+    "id": "XF039",
+    "question": "추적오차 뜻",
+    "expected_faq_ids": [
+      "F010"
+    ]
+  },
+  {
+    "id": "XF040",
+    "question": "기초지수 수익률과 ETF 순자산가치 수익률 차이가 생기는 이유가 궁금해요.",
+    "expected_faq_ids": [
+      "F010"
+    ]
+  },
+  {
+    "id": "XF041",
+    "question": "증권계좌로 ETF를 주식처럼 사고파는 방법이 궁금해요.",
+    "expected_faq_ids": [
+      "F011"
+    ]
+  },
+  {
+    "id": "XF042",
+    "question": "ETF 매매 방법",
+    "expected_faq_ids": [
+      "F011"
+    ]
+  },
+  {
+    "id": "XF043",
+    "question": "거래시간 동안 ETF를 매수하거나 매도하려면 어떻게 해야 하나요?",
+    "expected_faq_ids": [
+      "F011"
+    ]
+  },
+  {
+    "id": "XF044",
+    "question": "ETF는 1좌만 사도 되나요?",
+    "expected_faq_ids": [
+      "F012"
+    ]
+  },
+  {
+    "id": "XF045",
+    "question": "최소 몇 단위부터 ETF를 살 수 있는지 알고 싶어요.",
+    "expected_faq_ids": [
+      "F012"
+    ]
+  },
+  {
+    "id": "XF046",
+    "question": "ETF 1좌 매매",
+    "expected_faq_ids": [
+      "F012"
+    ]
+  },
+  {
+    "id": "XF047",
+    "question": "한 번에 많이 말고 ETF를 기본 거래단위로만 주문할 수 있나요?",
+    "expected_faq_ids": [
+      "F012"
+    ]
+  },
+  {
+    "id": "XF048",
+    "question": "유동성공급자 LP는 무슨 역할을 하나요?",
+    "expected_faq_ids": [
+      "F013"
+    ]
+  },
+  {
+    "id": "XF049",
+    "question": "호가를 계속 내주는 LP가 ETF에서 왜 필요한지 설명해 주세요.",
+    "expected_faq_ids": [
+      "F013"
+    ]
+  },
+  {
+    "id": "XF050",
+    "question": "ETF LP 역할",
+    "expected_faq_ids": [
+      "F013"
+    ]
+  },
+  {
+    "id": "XF051",
+    "question": "ETF 거래할 때 매수호가와 매도호가를 제시하는 사람은 누구인가요?",
+    "expected_faq_ids": [
+      "F013"
+    ]
+  },
+  {
+    "id": "XF052",
+    "question": "ETF 호가 스프레드가 뭐예요?",
+    "expected_faq_ids": [
+      "F014"
+    ]
+  },
+  {
+    "id": "XF053",
+    "question": "매수호가랑 매도호가 차이를 스프레드라고 하나요?",
+    "expected_faq_ids": [
+      "F014"
+    ]
+  },
+  {
+    "id": "XF054",
+    "question": "ETF 스프레드",
+    "expected_faq_ids": [
+      "F014"
+    ]
+  },
+  {
+    "id": "XF055",
+    "question": "호가 차이가 크면 내가 원하는 가격이랑 체결가격이 달라질 수 있나요?",
+    "expected_faq_ids": [
+      "F014"
+    ]
+  },
+  {
+    "id": "XF056",
+    "question": "ETF 사기 전에 뭘 확인해야 하나요?",
+    "expected_faq_ids": [
+      "F015"
+    ]
+  },
+  {
+    "id": "XF057",
+    "question": "주문 넣기 전에 어떤 걸 먼저 보면 되는지 쉽게 알려주세요.",
+    "expected_faq_ids": [
+      "F015"
+    ]
+  },
+  {
+    "id": "XF058",
+    "question": "ETF 거래 전 확인사항",
+    "expected_faq_ids": [
+      "F015"
+    ]
+  },
+  {
+    "id": "XF059",
+    "question": "상품명, 종목코드, 거래량, 괴리율 같은 걸 주문 전에 왜 확인해야 하나요?",
+    "expected_faq_ids": [
+      "F015"
+    ]
+  },
+  {
+    "id": "XF060",
+    "question": "ETF 총보수는 정확히 뭐를 말하는 건가요?",
+    "expected_faq_ids": [
+      "F016"
+    ]
+  },
+  {
+    "id": "XF061",
+    "question": "초보라서 그런데, ETF에서 총보수라는 게 어떤 비용인지 쉽게 설명해 주세요.",
+    "expected_faq_ids": [
+      "F016"
+    ]
+  },
+  {
+    "id": "XF062",
+    "question": "총보수 검색하면 되는 거죠? ETF 총보수 뜻이 궁금해요.",
+    "expected_faq_ids": [
+      "F016"
+    ]
+  },
+  {
+    "id": "XF063",
+    "question": "ETF를 사려는데 총보수가 뭔지, 운용할 때 드는 비용이라고 보면 되나요?",
+    "expected_faq_ids": [
+      "F016"
+    ]
+  },
+  {
+    "id": "XF064",
+    "question": "ETF는 총보수 말고도 따로 드는 비용이 있나요?",
+    "expected_faq_ids": [
+      "F017"
+    ]
+  },
+  {
+    "id": "XF065",
+    "question": "수수료만 보면 되는 줄 알았는데, ETF에 다른 비용도 붙는지 궁금해요.",
+    "expected_faq_ids": [
+      "F017"
+    ]
+  },
+  {
+    "id": "XF066",
+    "question": "ETF 추가 비용 검색하면 나오는 게 뭐가 있나요?",
+    "expected_faq_ids": [
+      "F017"
+    ]
+  },
+  {
+    "id": "XF067",
+    "question": "ETF 거래할 때 매매수수료 말고 운용 과정에서 반영되는 비용도 있는 건가요?",
+    "expected_faq_ids": [
+      "F017"
+    ]
+  },
+  {
+    "id": "XF068",
+    "question": "ETF 분배금은 어떤 돈인가요?",
+    "expected_faq_ids": [
+      "F018"
+    ]
+  },
+  {
+    "id": "XF069",
+    "question": "초보인데요, ETF 분배금이 배당이나 이자에서 나온 돈이라는 뜻인가요?",
+    "expected_faq_ids": [
+      "F018"
+    ]
+  },
+  {
+    "id": "XF070",
+    "question": "ETF 분배금 뜻 알려주세요.",
+    "expected_faq_ids": [
+      "F018"
+    ]
+  },
+  {
+    "id": "XF071",
+    "question": "제가 가진 ETF에서 분배금이 들어오던데, 그게 보유 자산에서 발생한 돈을 나눠주는 건가요?",
+    "expected_faq_ids": [
+      "F018"
+    ]
+  },
+  {
+    "id": "XF072",
+    "question": "ETF 분배금은 매번 꼭 나오는 건가요?",
+    "expected_faq_ids": [
+      "F019"
+    ]
+  },
+  {
+    "id": "XF073",
+    "question": "분배금이 항상 같은 금액으로 지급되는 건지 잘 모르겠어요.",
+    "expected_faq_ids": [
+      "F019"
+    ]
+  },
+  {
+    "id": "XF074",
+    "question": "ETF 분배금 지급 여부 검색해 보려는데, 매번 받는 게 아니에요?",
+    "expected_faq_ids": [
+      "F019"
+    ]
+  },
+  {
+    "id": "XF075",
+    "question": "이번에 산 ETF도 분배금이 나올 줄 알았는데, 상품마다 달라질 수 있나요?",
+    "expected_faq_ids": [
+      "F019"
+    ]
+  },
+  {
+    "id": "XF076",
+    "question": "ETF 구성종목은 어디서 볼 수 있나요?",
+    "expected_faq_ids": [
+      "F020"
+    ]
+  },
+  {
+    "id": "XF077",
+    "question": "구성종목이 뭐가 들어있는지 확인하려면 어디를 보면 되는지 궁금해요.",
+    "expected_faq_ids": [
+      "F020"
+    ]
+  },
+  {
+    "id": "XF078",
+    "question": "ETF 자산구성내역 보는 법 알려주세요.",
+    "expected_faq_ids": [
+      "F020"
+    ]
+  },
+  {
+    "id": "XF079",
+    "question": "제가 산 ETF 안에 어떤 종목이 들어있는지 운용사 페이지나 거래소에서 확인할 수 있나요?",
+    "expected_faq_ids": [
+      "F020"
+    ]
+  },
+  {
+    "id": "XF080",
+    "question": "초보라서 그런데 ETF도 예금처럼 원금이 지켜지나요?",
+    "expected_faq_ids": [
+      "F021"
+    ]
+  },
+  {
+    "id": "XF081",
+    "question": "ETF 원금보장 되나요?",
+    "expected_faq_ids": [
+      "F021"
+    ]
+  },
+  {
+    "id": "XF082",
+    "question": "ETF를 사면 손실 날 수도 있다는 말이 있던데, 원금 보장이 안 되는 상품인가요?",
+    "expected_faq_ids": [
+      "F021"
+    ]
+  },
+  {
+    "id": "XF083",
+    "question": "해외 ETF는 환율 영향도 받나요?",
+    "expected_faq_ids": [
+      "F022"
+    ]
+  },
+  {
+    "id": "XF084",
+    "question": "해외 자산에 투자하는 ETF면 환율 때문에 수익이 달라질 수 있는 건가요?",
+    "expected_faq_ids": [
+      "F022"
+    ]
+  },
+  {
+    "id": "XF085",
+    "question": "해외 ETF 환위험 검색 중인데, 환율 변동 영향을 받는지 궁금해요.",
+    "expected_faq_ids": [
+      "F022"
+    ]
+  },
+  {
+    "id": "XF086",
+    "question": "제가 보려는 해외 ETF가 환헤지인지 아닌지 어디서 확인해야 하나요?",
+    "expected_faq_ids": [
+      "F022"
+    ]
+  },
+  {
+    "id": "XF087",
+    "question": "레버리지 ETF랑 인버스 ETF는 뭐가 다른가요?",
+    "expected_faq_ids": [
+      "F023"
+    ]
+  },
+  {
+    "id": "XF088",
+    "question": "초보인데, 레버리지와 인버스 ETF가 기초지수를 어떻게 따라가는지 쉽게 설명해 주세요.",
+    "expected_faq_ids": [
+      "F023"
+    ]
+  },
+  {
+    "id": "XF089",
+    "question": "레버리지 인버스 ETF 뜻 좀 알려주세요.",
+    "expected_faq_ids": [
+      "F023"
+    ]
+  },
+  {
+    "id": "XF090",
+    "question": "단기 거래하려고 보는데, 레버리지 ETF나 인버스 ETF가 일간 수익률 기준으로 움직이는 상품인가요?",
+    "expected_faq_ids": [
+      "F023"
+    ]
+  },
+  {
+    "id": "XF091",
+    "question": "ETF 관련 공시는 어디에서 확인하나요?",
+    "expected_faq_ids": [
+      "F024"
+    ]
+  },
+  {
+    "id": "XF092",
+    "question": "투자설명서나 정정 공시를 보려면 어디를 찾아야 하나요?",
+    "expected_faq_ids": [
+      "F024"
+    ]
+  },
+  {
+    "id": "XF093",
+    "question": "DART에서 ETF 공시 보는 법이 궁금해요.",
+    "expected_faq_ids": [
+      "F024"
+    ]
+  },
+  {
+    "id": "XF094",
+    "question": "ETF 공시를 확인하려고 하는데, 운용사 홈페이지랑 DART 둘 다 봐야 하나요?",
+    "expected_faq_ids": [
+      "F024"
+    ]
+  },
+  {
+    "id": "XF095",
+    "question": "ETF 고를 때 무엇을 비교해야 하나요?",
+    "expected_faq_ids": [
+      "F025"
+    ]
+  },
+  {
+    "id": "XF096",
+    "question": "ETF를 처음 사려는데 어떤 항목들을 비교하면 되는지 알고 싶어요.",
+    "expected_faq_ids": [
+      "F025"
+    ]
+  },
+  {
+    "id": "XF097",
+    "question": "ETF 비교할 때 뭐 봐야 하나요?",
+    "expected_faq_ids": [
+      "F025"
+    ]
+  },
+  {
+    "id": "XF098",
+    "question": "여러 ETF 중에서 하나 고르려는데, 총보수나 거래량 같은 걸 같이 봐야 하나요?",
+    "expected_faq_ids": [
+      "F025"
+    ]
+  },
+  {
+    "id": "XF099",
+    "question": "ETF 주문에서 시장가랑 지정가는 어떻게 다른가요?",
+    "expected_faq_ids": [
+      "F026"
+    ]
+  },
+  {
+    "id": "XF100",
+    "question": "초보인데, ETF 살 때 시장가 주문이랑 지정가 주문 차이를 쉽게 설명해 주세요.",
+    "expected_faq_ids": [
+      "F026"
+    ]
+  },
+  {
+    "id": "XF101",
+    "question": "ETF 주문 유형 검색하면 나오는 시장가 지정가 차이 궁금해요.",
+    "expected_faq_ids": [
+      "F026"
+    ]
+  },
+  {
+    "id": "XF102",
+    "question": "지정가로 사려는데 체결이 안 될 수도 있다던데, 시장가로 하면 또 가격이 달라질 수 있나요?",
+    "expected_faq_ids": [
+      "F026"
+    ]
+  },
+  {
+    "id": "XF103",
+    "question": "한국에 상장된 ETF는 보통 몇 시에 거래되나요?",
+    "expected_faq_ids": [
+      "F027"
+    ]
+  },
+  {
+    "id": "XF104",
+    "question": "ETF 거래시간이 언제인지, 한국거래소 정규장 기준으로 알고 싶어요.",
+    "expected_faq_ids": [
+      "F027"
+    ]
+  },
+  {
+    "id": "XF105",
+    "question": "ETF 거래 시간 검색해요.",
+    "expected_faq_ids": [
+      "F027"
+    ]
+  },
+  {
+    "id": "XF106",
+    "question": "한국에 상장된 ETF를 사려는데 평일에는 대체로 언제부터 언제까지 주문할 수 있나요?",
+    "expected_faq_ids": [
+      "F027"
+    ]
+  },
+  {
+    "id": "XF107",
+    "question": "ETF를 오늘 팔았는데 왜 바로 돈이 안 들어오나요?",
+    "expected_faq_ids": [
+      "F028"
+    ]
+  },
+  {
+    "id": "XF108",
+    "question": "매도는 됐는데 출금 가능 금액에 아직 안 잡혀요. 이게 왜 그런 건가요?",
+    "expected_faq_ids": [
+      "F028"
+    ]
+  },
+  {
+    "id": "XF109",
+    "question": "ETF 매도대금 출금 언제 되는지 궁금해요.",
+    "expected_faq_ids": [
+      "F028"
+    ]
+  },
+  {
+    "id": "XF110",
+    "question": "오늘 ETF를 팔았는데 결제일이 따로 있어서 바로 출금이 안 되는 건가요?",
+    "expected_faq_ids": [
+      "F028"
+    ]
+  },
+  {
+    "id": "XF111",
+    "question": "국내 상장 미국주식 ETF랑 미국 거래소 ETF는 사는 방법이 같은가요?",
+    "expected_faq_ids": [
+      "F029"
+    ]
+  },
+  {
+    "id": "XF112",
+    "question": "초보인데, 한국에 상장된 해외주식 ETF랑 미국 거래소 ETF는 주문 방식이 어떻게 다른지 궁금해요.",
+    "expected_faq_ids": [
+      "F029"
+    ]
+  },
+  {
+    "id": "XF113",
+    "question": "국내 상장 해외 ETF와 해외 상장 ETF 차이 검색 중이에요.",
+    "expected_faq_ids": [
+      "F029"
+    ]
+  },
+  {
+    "id": "XF114",
+    "question": "한국 증권사에서 미국 ETF를 사는 거랑 국내 상장된 미국주식 ETF를 사는 건 같은 방법이 아니죠?",
+    "expected_faq_ids": [
+      "F029"
+    ]
+  },
+  {
+    "id": "XF115",
+    "question": "중개형 ISA에서 미국 거래소 ETF를 직접 살 수 있나요?",
+    "expected_faq_ids": [
+      "F030"
+    ]
+  },
+  {
+    "id": "XF116",
+    "question": "ISA 계좌로 해외 거래소에 상장된 ETF를 바로 매수할 수 있는지 궁금해요.",
+    "expected_faq_ids": [
+      "F030"
+    ]
+  },
+  {
+    "id": "XF117",
+    "question": "중개형 ISA 해외 ETF 직접매수 되나요?",
+    "expected_faq_ids": [
+      "F030"
+    ]
+  },
+  {
+    "id": "XF118",
+    "question": "제가 중개형 ISA를 쓰는데, 미국 거래소 ETF는 직접 못 사고 국내 상장된 해외주식형 ETF만 가능한 건가요?",
+    "expected_faq_ids": [
+      "F030"
+    ]
+  },
+  {
+    "id": "XF119",
+    "question": "연금저축이나 IRP에 넣은 돈으로 레버리지 ETF랑 인버스 ETF도 살 수 없는 건가요?",
+    "expected_faq_ids": [
+      "F031"
+    ]
+  },
+  {
+    "id": "XF120",
+    "question": "초보라서 그런데, 연금계좌에서는 레버리지나 인버스 ETF 매수가 아예 안 되나요?",
+    "expected_faq_ids": [
+      "F031"
+    ]
+  },
+  {
+    "id": "XF121",
+    "question": "연금저축·IRP ETF 매수 가능 상품 검색하다가 봤는데, 레버리지/인버스는 제외인가요?",
+    "expected_faq_ids": [
+      "F031"
+    ]
+  },
+  {
+    "id": "XF122",
+    "question": "제가 퇴직연금 계좌에서 레버리지 ETF 주문 넣으려는데, 이런 상품은 못 사는 거죠?",
+    "expected_faq_ids": [
+      "F031"
+    ]
+  },
+  {
+    "id": "XF123",
+    "question": "국내에서 거래하는 ETF는 전부 팔 때 세금이 안 붙나요?",
+    "expected_faq_ids": [
+      "F032"
+    ]
+  },
+  {
+    "id": "XF124",
+    "question": "ETF 세금이 헷갈리는데, 국내 상품이면 매매차익이 다 비과세인가요?",
+    "expected_faq_ids": [
+      "F032"
+    ]
+  },
+  {
+    "id": "XF125",
+    "question": "국내 상장 ETF 팔 때 세금 검색 중인데, 종류에 따라 과세되는 것도 있나요?",
+    "expected_faq_ids": [
+      "F032"
+    ]
+  },
+  {
+    "id": "XF126",
+    "question": "제가 일반계좌로 산 ETF를 팔면 무조건 세금이 없는 건지 알고 싶어요.",
+    "expected_faq_ids": [
+      "F032"
+    ]
+  },
+  {
+    "id": "XF127",
+    "question": "과표기준가격이 도대체 뭐예요? ETF 세금 계산할 때 나오는 그 가격이 궁금해요.",
+    "expected_faq_ids": [
+      "F033"
+    ]
+  },
+  {
+    "id": "XF128",
+    "question": "세금 설명에 나오는 과표기준가가 무슨 뜻인지 쉽게 설명해 주세요.",
+    "expected_faq_ids": [
+      "F033"
+    ]
+  },
+  {
+    "id": "XF129",
+    "question": "ETF 과세 기준 가격 검색해 봤는데, 과표기준가격이 뭔가요?",
+    "expected_faq_ids": [
+      "F033"
+    ]
+  },
+  {
+    "id": "XF130",
+    "question": "국내 ETF를 팔 때 실제 차익 말고 과표기준가격도 본다고 하던데, 그게 뭔가요?",
+    "expected_faq_ids": [
+      "F033"
+    ]
+  },
+  {
+    "id": "XF131",
+    "question": "이름에 H 붙은 ETF면 환율 영향이 완전히 사라지는 건가요?",
+    "expected_faq_ids": [
+      "F034"
+    ]
+  },
+  {
+    "id": "XF132",
+    "question": "환헤지 ETF라는 게 있던데, H 표시는 환차익·환차손이 아예 없어졌다는 뜻인가요?",
+    "expected_faq_ids": [
+      "F034"
+    ]
+  },
+  {
+    "id": "XF133",
+    "question": "H 붙은 ETF는 환율 걱정 안 해도 되는지 궁금해요.",
+    "expected_faq_ids": [
+      "F034"
+    ]
+  },
+  {
+    "id": "XF134",
+    "question": "달러 환율이 오르내릴 때 H가 붙은 ETF도 그대로 영향을 받나요?",
+    "expected_faq_ids": [
+      "F034"
+    ]
+  },
+  {
+    "id": "XF135",
+    "question": "월분배 ETF를 분배락일에 처음 사면 이번 분배금은 못 받나요?",
+    "expected_faq_ids": [
+      "F035"
+    ]
+  },
+  {
+    "id": "XF136",
+    "question": "분배락일 당일에 ETF 사면 분배금 받을 수 있는지 헷갈려요.",
+    "expected_faq_ids": [
+      "F035"
+    ]
+  },
+  {
+    "id": "XF137",
+    "question": "월배당 ETF 첫 매수 타이밍 검색 중인데, 분배락일에 사도 되나요?",
+    "expected_faq_ids": [
+      "F035"
+    ]
+  },
+  {
+    "id": "XF138",
+    "question": "제가 분배락일에 주문 넣으려는데, 그 회차 분배금은 제외되는 거죠?",
+    "expected_faq_ids": [
+      "F035"
+    ]
+  },
+  {
+    "id": "XF139",
+    "question": "분배금 받은 뒤 ETF 가격이 내려갔으면 그냥 손해본 건가요?",
+    "expected_faq_ids": [
+      "F036"
+    ]
+  },
+  {
+    "id": "XF140",
+    "question": "분배금이 들어왔는데 주가도 빠졌어요. 이거 손익은 어떻게 봐야 하나요?",
+    "expected_faq_ids": [
+      "F036"
+    ]
+  },
+  {
+    "id": "XF141",
+    "question": "ETF 분배락 때문에 가격이 내려간 건지, 진짜 손해인지 헷갈려요.",
+    "expected_faq_ids": [
+      "F036"
+    ]
+  },
+  {
+    "id": "XF142",
+    "question": "분배금 받은 날 기준으로 ETF가 떨어졌는데, 받은 돈까지 합쳐서 봐야 하나요?",
+    "expected_faq_ids": [
+      "F036"
+    ]
+  },
+  {
+    "id": "XF143",
+    "question": "TR이라고 적힌 ETF가 왜 현금 분배를 하기도 하나요?",
+    "expected_faq_ids": [
+      "F037"
+    ]
+  },
+  {
+    "id": "XF144",
+    "question": "토털리턴 ETF면 분배금 없이 다 재투자하는 거 아닌가요? 현금 분배가 나오는 이유가 궁금해요.",
+    "expected_faq_ids": [
+      "F037"
+    ]
+  },
+  {
+    "id": "XF145",
+    "question": "TR ETF 분배정책 검색했는데, 왜 어떤 상품은 돈을 나눠주나요?",
+    "expected_faq_ids": [
+      "F037"
+    ]
+  },
+  {
+    "id": "XF146",
+    "question": "제가 보던 TR ETF 공지에 분배금 얘기가 있던데, 원래 그런가요?",
+    "expected_faq_ids": [
+      "F037"
+    ]
+  },
+  {
+    "id": "XF147",
+    "question": "ETF에 적힌 분배율이 높으면 제 실제 수익도 그만큼 높다는 뜻인가요?",
+    "expected_faq_ids": [
+      "F038"
+    ]
+  },
+  {
+    "id": "XF148",
+    "question": "분배율 숫자만 보면 수익률 같아 보이는데, 그걸 그대로 믿어도 되나요?",
+    "expected_faq_ids": [
+      "F038"
+    ]
+  },
+  {
+    "id": "XF149",
+    "question": "월배당 ETF 분배율이 높으면 무조건 좋은 건지 궁금해요.",
+    "expected_faq_ids": [
+      "F038"
+    ]
+  },
+  {
+    "id": "XF150",
+    "question": "제가 산 ETF 분배율이 높던데, 그게 제 투자수익을 바로 뜻하나요?",
+    "expected_faq_ids": [
+      "F038"
+    ]
+  },
+  {
+    "id": "XF151",
+    "question": "ETF가 상장폐지되면 제가 넣은 돈은 어떻게 처리되나요?",
+    "expected_faq_ids": [
+      "F039"
+    ]
+  },
+  {
+    "id": "XF152",
+    "question": "상장폐지된 ETF는 투자금이 바로 없어지는 건가요?",
+    "expected_faq_ids": [
+      "F039"
+    ]
+  },
+  {
+    "id": "XF153",
+    "question": "ETF 상장폐지되면 어떻게 되는지 검색 중인데, 돈은 돌려받나요?",
+    "expected_faq_ids": [
+      "F039"
+    ]
+  },
+  {
+    "id": "XF154",
+    "question": "제가 들고 있던 ETF가 상장폐지되면 정산은 어떻게 받게 되나요?",
+    "expected_faq_ids": [
+      "F039"
+    ]
+  },
+  {
+    "id": "XF155",
+    "question": "액티브 ETF는 그냥 지수 따라가는 ETF랑 뭐가 다른 거예요?",
+    "expected_faq_ids": [
+      "F040"
+    ]
+  },
+  {
+    "id": "XF156",
+    "question": "초보인데, 액티브 ETF가 패시브 ETF랑 어떻게 다른지 알고 싶어요.",
+    "expected_faq_ids": [
+      "F040"
+    ]
+  },
+  {
+    "id": "XF157",
+    "question": "ETF 종류 검색하다가 액티브라는 말을 봤는데, 그냥 지수형이랑 다른 점이 뭔가요?",
+    "expected_faq_ids": [
+      "F040"
+    ]
+  },
+  {
+    "id": "XF158",
+    "question": "제가 보던 ETF가 액티브라고 나오는데, 일반 지수 ETF와 운용 방식이 다른가요?",
+    "expected_faq_ids": [
+      "F040"
+    ]
+  },
+  {
+    "id": "XF159",
+    "question": "금리가 오르면 채권 ETF 가격이 왜 떨어질 수 있나요?",
+    "expected_faq_ids": [
+      "F041"
+    ]
+  },
+  {
+    "id": "XF160",
+    "question": "채권 ETF는 금리 상승에 왜 약한가요?",
+    "expected_faq_ids": [
+      "F041"
+    ]
+  },
+  {
+    "id": "XF161",
+    "question": "금리 올라갈 때 채권 ETF가 빠지는 이유가 궁금해요.",
+    "expected_faq_ids": [
+      "F041"
+    ]
+  },
+  {
+    "id": "XF162",
+    "question": "제가 가진 채권 ETF가 금리 오르자 흔들리던데, 왜 그런 건가요?",
+    "expected_faq_ids": [
+      "F041"
+    ]
+  },
+  {
+    "id": "XF163",
+    "question": "만기 있는 채권 ETF는 일반 채권 ETF랑 뭐가 달라요?",
+    "expected_faq_ids": [
+      "F042"
+    ]
+  },
+  {
+    "id": "XF164",
+    "question": "만기매칭형 채권 ETF가 뭔지 쉽게 설명해 주세요.",
+    "expected_faq_ids": [
+      "F042"
+    ]
+  },
+  {
+    "id": "XF165",
+    "question": "채권 ETF 만기 검색 중인데, 일반 채권 ETF랑 차이가 있나요?",
+    "expected_faq_ids": [
+      "F042"
+    ]
+  },
+  {
+    "id": "XF166",
+    "question": "제가 보려는 채권 ETF는 존속기한이 있다는데, 보통 상품과 다른가요?",
+    "expected_faq_ids": [
+      "F042"
+    ]
+  },
+  {
+    "id": "XF167",
+    "question": "채권 ETF 화면에 나오는 YTM이 제가 받는 확정 수익률인가요?",
+    "expected_faq_ids": [
+      "F043"
+    ]
+  },
+  {
+    "id": "XF168",
+    "question": "YTM 숫자가 높으면 제가 그만큼 무조건 버는 건가요?",
+    "expected_faq_ids": [
+      "F043"
+    ]
+  },
+  {
+    "id": "XF169",
+    "question": "채권 ETF 수익률 검색 중인데, YTM을 그대로 믿어도 되나요?",
+    "expected_faq_ids": [
+      "F043"
+    ]
+  },
+  {
+    "id": "XF170",
+    "question": "제가 산 채권 ETF에 YTM이 표시되던데, 이게 실제 예상 수익이 맞나요?",
+    "expected_faq_ids": [
+      "F043"
+    ]
+  },
+  {
+    "id": "XF171",
+    "question": "국제유가는 올랐는데 원유 ETF는 왜 그만큼 안 오르나요?",
+    "expected_faq_ids": [
+      "F044"
+    ]
+  },
+  {
+    "id": "XF172",
+    "question": "원유 ETF가 유가랑 똑같이 움직이지 않는 이유가 뭔가요?",
+    "expected_faq_ids": [
+      "F044"
+    ]
+  },
+  {
+    "id": "XF173",
+    "question": "원유 선물형 ETF가 현물 가격이랑 다르게 가는 이유를 알고 싶어요.",
+    "expected_faq_ids": [
+      "F044"
+    ]
+  },
+  {
+    "id": "XF174",
+    "question": "제가 보던 원유 ETF가 유가 상승폭보다 덜 올랐는데, 왜 그런 거죠?",
+    "expected_faq_ids": [
+      "F044"
+    ]
+  },
+  {
+    "id": "XF175",
+    "question": "합성 ETF는 어떤 위험이 더 있는 건가요?",
+    "expected_faq_ids": [
+      "F045"
+    ]
+  },
+  {
+    "id": "XF176",
+    "question": "이름에 합성이라고 붙은 ETF는 왜 위험 얘기가 나오는지 궁금해요.",
+    "expected_faq_ids": [
+      "F045"
+    ]
+  },
+  {
+    "id": "XF177",
+    "question": "합성 ETF 위험 검색 중인데, 일반 ETF와 뭐가 다른가요?",
+    "expected_faq_ids": [
+      "F045"
+    ]
+  },
+  {
+    "id": "XF178",
+    "question": "제가 보려는 합성 ETF는 스왑을 쓴다던데, 어떤 리스크를 봐야 하나요?",
+    "expected_faq_ids": [
+      "F045"
+    ]
+  },
+  {
+    "id": "XF179",
+    "question": "ETF랑 ETN은 이름만 다른 같은 건가요?",
+    "expected_faq_ids": [
+      "F046"
+    ]
+  },
+  {
+    "id": "XF180",
+    "question": "초보라 헷갈리는데 ETF와 ETN이 정확히 뭐가 달라요?",
+    "expected_faq_ids": [
+      "F046"
+    ]
+  },
+  {
+    "id": "XF181",
+    "question": "ETF ETN 차이",
+    "expected_faq_ids": [
+      "F046"
+    ]
+  },
+  {
+    "id": "XF182",
+    "question": "둘 다 거래소에서 사는 상품이면 ETF랑 ETN도 같은 상품인가요?",
+    "expected_faq_ids": [
+      "F046"
+    ]
+  },
+  {
+    "id": "XF183",
+    "question": "미국장이 닫혀 있는데도 한국에 상장된 미국주식 ETF 값이 움직이는 이유가 뭐예요?",
+    "expected_faq_ids": [
+      "F047"
+    ]
+  },
+  {
+    "id": "XF184",
+    "question": "해외 휴장일엔 한국 ETF 가격이 왜 변하죠?",
+    "expected_faq_ids": [
+      "F047"
+    ]
+  },
+  {
+    "id": "XF185",
+    "question": "미국 시장 쉬는 날 ETF 가격 변동",
+    "expected_faq_ids": [
+      "F047"
+    ]
+  },
+  {
+    "id": "XF186",
+    "question": "미국 현물시장이 안 열렸는데 국내 미국주식 ETF가 장중에 움직여서요",
+    "expected_faq_ids": [
+      "F047"
+    ]
+  },
+  {
+    "id": "XF187",
+    "question": "지수가 다시 원래 자리로 오면 2배 레버리지 ETF도 똑같이 돌아오나요?",
+    "expected_faq_ids": [
+      "F048"
+    ]
+  },
+  {
+    "id": "XF188",
+    "question": "일간 2배 ETF는 지수가 제자리면 수익도 제자리인가요?",
+    "expected_faq_ids": [
+      "F048"
+    ]
+  },
+  {
+    "id": "XF189",
+    "question": "레버리지 ETF 복리 효과",
+    "expected_faq_ids": [
+      "F048"
+    ]
+  },
+  {
+    "id": "XF190",
+    "question": "지수가 올랐다가 내려서 결국 같아졌는데 레버리지 ETF는 왜 안 같아지나요?",
+    "expected_faq_ids": [
+      "F048"
+    ]
+  },
+  {
+    "id": "XF191",
+    "question": "미국 상장 ETF를 1주보다 적게도 살 수 있나요?",
+    "expected_faq_ids": [
+      "F049"
+    ]
+  },
+  {
+    "id": "XF192",
+    "question": "소수점으로 해외 ETF 사는 방법 있나요?",
+    "expected_faq_ids": [
+      "F049"
+    ]
+  },
+  {
+    "id": "XF193",
+    "question": "해외 ETF 1주 미만 거래",
+    "expected_faq_ids": [
+      "F049"
+    ]
+  },
+  {
+    "id": "XF194",
+    "question": "미국에 상장된 ETF를 조금만 사려고 하는데 1주 아래로 주문이 되나요?",
+    "expected_faq_ids": [
+      "F049"
+    ]
+  },
+  {
+    "id": "XF195",
+    "question": "커버드콜 ETF는 분배금을 주는 대신 어떤 점을 포기하나요?",
+    "expected_faq_ids": [
+      "F050"
+    ]
+  },
+  {
+    "id": "XF196",
+    "question": "콜옵션을 파는 ETF는 수익이 어떻게 달라지나요?",
+    "expected_faq_ids": [
+      "F050"
+    ]
+  },
+  {
+    "id": "XF197",
+    "question": "커버드콜 단점",
+    "expected_faq_ids": [
+      "F050"
+    ]
+  },
+  {
+    "id": "XF198",
+    "question": "커버드콜 ETF가 분배금은 나와도 주가가 많이 오를 때는 손해 볼 수 있나요?",
+    "expected_faq_ids": [
+      "F050"
+    ]
+  },
+  {
+    "id": "XF199",
+    "question": "ETF가 정확히 어떤 상품인지 쉽게 설명해 주세요.",
+    "expected_faq_ids": [
+      "F051"
+    ]
+  },
+  {
+    "id": "XF200",
+    "question": "처음인데 ETF가 뭔가요?",
+    "expected_faq_ids": [
+      "F051"
+    ]
+  }
+]
