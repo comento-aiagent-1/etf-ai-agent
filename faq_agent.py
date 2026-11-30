@@ -23,6 +23,40 @@ _SEARCH_UNAVAILABLE_MESSAGE = (
 _SOURCE_FIELDS = ("faq_id", "source_name", "source_url", "source_date", "verified_at")
 _FAQ_SOURCE_PATH = Path(__file__).resolve().parent / "data" / "source" / "FAQ.csv"
 
+# High-confidence concept signatures used before vector search.  Each inner
+# tuple is an OR group, while all groups in one signature must be present.
+# More specific concepts intentionally precede broader ones (for example,
+# iNAV and market-price/NAV differences precede the general NAV definition).
+_FAQ_CONCEPT_SIGNATURES = (
+    ("F008", (("inav", "실시간nav", "실시간추정nav", "추정순자산가치", "장중순자산가치"),)),
+    ("F015", (("주문", "거래"), ("주문전", "전확인", "넣기전", "먼저보"))),
+    ("F010", (("추적오차",),)),
+    ("F010", (("기초지수",), ("수익률",), ("차이",))),
+    ("F009", (("괴리율", "nav보다비싸", "nav보다싸"),)),
+    ("F007", (("시장가격", "종가"), ("nav", "순자산가치"))),
+    ("F007", (("가격",), ("nav",), ("다른", "차이", "왜"))),
+    ("F007", (("가격",), ("거래소",), ("nav",))),
+    ("F006", (("nav", "순자산가치", "자산에서부채와비용"),)),
+    ("F004", (("기초지수",), ("기준", "뜻", "무엇", "뭐"))),
+    ("F013", (("매수호가",), ("매도호가",), ("누구", "사람", "제시"))),
+    ("F014", (("매수호가",), ("매도호가",))),
+    ("F014", (("호가",), ("체결가격", "스프레드"))),
+    ("F026", (("시장가",), ("지정가",))),
+    ("F028", (("매도", "팔"), ("출금", "돈이안", "금액에아직"))),
+    ("F031", (("연금", "irp"), ("레버리지", "인버스"))),
+    ("F033", (("과표기준",),)),
+    ("F035", (("분배락",), ("매수", "사면", "주문", "분배금"))),
+    ("F036", (("분배금",), ("주가", "가격"), ("손익", "하락", "빠졌", "내려"))),
+    ("F038", (("분배율",),)),
+    ("F019", (("분배금",), ("항상", "같은금액", "매번", "지급여부"))),
+    ("F020", (("구성종목", "자산구성내역"), ("어디", "확인", "보는법", "볼수"))),
+    ("F042", (("만기매칭", "존속기한", "만기있는채권"),)),
+    ("F043", (("ytm",),)),
+    ("F044", (("원유",), ("선물",), ("현물", "현물가격"))),
+    ("F048", (("레버리지",), ("제자리", "결국같", "원래자리"))),
+    ("F050", (("커버드콜",), ("단점", "대가", "포기", "상승"))),
+)
+
 
 def list_faq_questions():
     """Read the current FAQ directory without invoking the embedding service."""
@@ -54,6 +88,20 @@ def _normalize_faq_text(value):
     )
 
 
+def _find_concept_faq(normalized_question, rows):
+    """Return one FAQ whose domain concept is unambiguous in the question."""
+    by_id = {row.get("faq_id"): row for row in rows}
+    for faq_id, required_groups in _FAQ_CONCEPT_SIGNATURES:
+        if all(
+            any(term in normalized_question for term in alternatives)
+            for alternatives in required_groups
+        ):
+            row = by_id.get(faq_id)
+            if row and has_faq_evidence(row):
+                return row
+    return None
+
+
 def find_local_faq(question):
     """Return a high-confidence FAQ match from the bundled CSV, without API calls."""
     if not isinstance(question, str) or not question.strip():
@@ -79,6 +127,10 @@ def find_local_faq(question):
         return exact_matches[0]
     if exact_matches:
         return None
+
+    concept_match = _find_concept_faq(normalized_question, rows)
+    if concept_match:
+        return concept_match
 
     scores = []
     for row in rows:
