@@ -270,7 +270,7 @@ def _extract_product_before_terms(question, terms):
         expression,
     )
     expression = re.sub(
-        r"(?:이라는|라는|은|는|이|가|을|를|지금|당장|오늘|내일|다음주|향후|현재|요즘|최근)\s*$",
+        r"(?:이라는|라는|은|는|이|가|을|를|으로|로|지금|당장|오늘|내일|다음주|향후|현재|요즘|최근)\s*$",
         "",
         expression,
     ).strip(" ,.?·/:-")
@@ -349,6 +349,14 @@ def _usable_recent_product(candidate):
     return not any(marker in text.casefold() for marker in sentence_markers)
 
 
+def _has_explicit_product_identity(candidate):
+    """Return whether text contains a code or a supported product brand clue."""
+    lowered = str(candidate or "").casefold()
+    return bool(re.search(r"(?<!\d)\d{6}(?!\d)", lowered)) or any(
+        term in lowered for term in RECALL_DATABASE_CLUE_TERMS
+    )
+
+
 def _recent_product_name(conversation_history):
     for message in reversed(prepare_recent_history(conversation_history)):
         if message.get("role") not in {"user", "assistant"}:
@@ -356,7 +364,14 @@ def _recent_product_name(conversation_history):
         content = message.get("content", "")
         routes = _find_routes(content)
         product_name = _extract_product_expression(content, routes) if routes else "none"
-        if product_name != "none" and _usable_recent_product(product_name):
+        if (
+            product_name != "none"
+            and _usable_recent_product(product_name)
+            and (
+                message.get("role") == "user"
+                or _has_explicit_product_identity(product_name)
+            )
+        ):
             return product_name
         broad_match = re.match(
             rf"^(.+?)\s*(?:은|는|이|가)?\s*(?:{'|'.join(BROAD_PRODUCT_SUFFIXES)})[?.!\s]*$",
@@ -377,7 +392,13 @@ def _recent_product_name(conversation_history):
                     "",
                     product_name,
                 ).strip()
-            if _usable_recent_product(product_name):
+            if (
+                _usable_recent_product(product_name)
+                and (
+                    message.get("role") == "user"
+                    or _has_explicit_product_identity(product_name)
+                )
+            ):
                 return product_name
     return "none"
 
@@ -424,10 +445,36 @@ def fast_route_question(question, *, include_product=False, conversation_history
     # 직전 답변이 제안한 조회를 승인하는 짧은 후속 발화는
     # 제안된 항목과 최근 상품을 함께 복원합니다.
     if any(term in lowered for term in FOLLOW_UP_ACTION_TERMS):
+        current_routes = _find_routes(question)
+        if current_routes:
+            current_product = _extract_product_expression(
+                question,
+                current_routes,
+            )
+            if current_product != "none":
+                return {
+                    "routes": current_routes,
+                    "etf_name": current_product,
+                    "router_mode": "rule",
+                }
+
         offered_routes, offered_fields = _offered_follow_up_routes(
             conversation_history
         )
         if offered_routes:
+            current_product = _extract_product_before_terms(
+                question,
+                FOLLOW_UP_ACTION_TERMS,
+            )
+            if (
+                current_product != "none"
+                and _has_explicit_product_identity(current_product)
+            ):
+                return {
+                    "routes": offered_routes,
+                    "etf_name": current_product,
+                    "router_mode": "rule_context",
+                }
             recent_product = _recent_product_name(conversation_history)
             if recent_product != "none":
                 return {

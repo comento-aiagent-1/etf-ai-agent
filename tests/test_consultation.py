@@ -499,6 +499,10 @@ class ConsultationTest(unittest.TestCase):
             "KODEX 200의 NAV를 알려줘",
             include_product=True,
         )
+        typo_nav = fast_route_question(
+            "코덱스 2000 종가랑 NAV 알려줘",
+            include_product=True,
+        )
         advice = fast_route_question(
             "KODEX 200 지금 매수해도 돼?",
             include_product=True,
@@ -506,6 +510,8 @@ class ConsultationTest(unittest.TestCase):
 
         self.assertEqual(nav["routes"], ["etf_price"])
         self.assertEqual(nav["etf_name"], "KODEX 200")
+        self.assertEqual(typo_nav["routes"], ["etf_price"])
+        self.assertEqual(typo_nav["etf_name"], "코덱스 2000")
         self.assertEqual(advice["routes"], ["investment_guidance"])
         self.assertEqual(advice["etf_name"], "KODEX 200")
 
@@ -745,6 +751,39 @@ class ConsultationTest(unittest.TestCase):
         self.assertIn("위험등급", routed["clarify_fields"])
         self.assertIn("총보수", routed["clarify_fields"])
         self.assertIn("상품명이나 종목코드", result["answer"])
+
+        clarified_history = history + [
+            {"role": "user", "content": "위험등급이랑 총보수도 조회해봐"},
+            {"role": "assistant", "content": result["answer"]},
+        ]
+        specified = fast_route_question(
+            "KODEX 200으로 확인해줘",
+            include_product=True,
+            conversation_history=clarified_history,
+        )
+        self.assertEqual(specified["routes"], ["product"])
+        self.assertEqual(specified["etf_name"], "KODEX 200")
+
+    def test_current_product_code_overrides_explanatory_recent_answer(self):
+        history = [
+            {"role": "user", "content": "시장가격과 NAV 차이가 뭐야?"},
+            {
+                "role": "assistant",
+                "content": (
+                    "ETF의 시장가격은 거래소의 매수와 매도 수요에 따라 결정되고 "
+                    "NAV는 보유 자산가치를 기준으로 계산됩니다."
+                ),
+            },
+        ]
+
+        routed = fast_route_question(
+            "069500 관련 공시도 확인해줘",
+            include_product=True,
+            conversation_history=history,
+        )
+
+        self.assertEqual(routed["routes"], ["disclosure"])
+        self.assertEqual(routed["etf_name"], "069500")
 
     def test_generated_recommendation_is_removed_before_display(self):
         client = Mock()
